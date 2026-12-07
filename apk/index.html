@@ -198,11 +198,29 @@ td.num{font-variant-numeric:tabular-nums}
 .dlg .db{padding:8px 18px 4px;color:var(--ink2)}
 .dlg .df{display:flex;justify-content:flex-end;gap:8px;padding:14px 18px 16px}
 /* leitor de código de barras */
-.scan{position:relative;background:#0B0D10;border-radius:8px;overflow:hidden;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;color:#9AA3AF}
-.scan video{width:100%;height:100%;object-fit:cover;display:block}
-.scan .guia{position:absolute;left:8%;right:8%;top:38%;bottom:38%;border:2px solid rgba(255,255,255,.85);border-radius:6px;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
-.scan .guia:after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:var(--brand);opacity:.9}
-.scan .msg{position:absolute;bottom:10px;left:0;right:0;text-align:center;color:#E5E7EB;font-size:12.5px}
+.lt{position:fixed;inset:0;z-index:300;background:#000;color:#fff;overflow:hidden}
+.lt video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.lt .guia{position:absolute;left:50%;width:min(88%,760px);top:50%;height:min(24%,190px);transform:translate(-50%,-50%);border-radius:14px;box-shadow:0 0 0 200vmax rgba(0,0,0,.55);z-index:1}
+.lt .guia i{position:absolute;width:28px;height:28px;border:3px solid #fff}
+.lt .guia i:nth-child(1){left:-2px;top:-2px;border-right:0;border-bottom:0;border-top-left-radius:14px}
+.lt .guia i:nth-child(2){right:-2px;top:-2px;border-left:0;border-bottom:0;border-top-right-radius:14px}
+.lt .guia i:nth-child(3){left:-2px;bottom:-2px;border-right:0;border-top:0;border-bottom-left-radius:14px}
+.lt .guia i:nth-child(4){right:-2px;bottom:-2px;border-left:0;border-top:0;border-bottom-right-radius:14px}
+.lt .guia b{position:absolute;left:4%;right:4%;height:2px;background:var(--brand);box-shadow:0 0 10px var(--brand);top:50%;animation:ltLinha 1.8s ease-in-out infinite alternate}
+@keyframes ltLinha{from{top:12%}to{top:88%}}
+@media (prefers-reduced-motion:reduce){.lt .guia b{animation:none}}
+.lt.ok .guia i{border-color:#3DDC97}
+.lt-top{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;align-items:center;gap:8px;padding:max(12px,env(safe-area-inset-top)) 12px 24px;background:linear-gradient(rgba(0,0,0,.7),transparent)}
+.lt-top h4{margin:0;font-size:16px;font-weight:600;flex:1}
+.lt-bt{background:rgba(17,19,23,.62);backdrop-filter:blur(6px);border:0;color:#fff;border-radius:999px;height:42px;min-width:42px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:14px;cursor:pointer}
+.lt-bt[hidden]{display:none}
+.lt-bt:hover{background:rgba(17,19,23,.82)}.lt-bt.on{background:#fff;color:#111}
+.lt-bt svg{width:18px;height:18px}
+.lt-base{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:28px 16px max(18px,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.8));text-align:center}
+.lt-base .msg{font-size:15px;font-weight:600;margin:0 0 4px}
+.lt-base .dica{font-size:13px;color:#C9CED6;margin:0 auto 14px;max-width:460px}
+.lt-base .bts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.lt-base a{color:#C9CED6}
 .chv{font-variant-numeric:tabular-nums;letter-spacing:.04em;font-size:15px}
 .cnt44{font-size:12px;color:var(--mut);text-align:right;margin-top:4px}
 .res{border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:4px}
@@ -645,13 +663,16 @@ function zxFoto(img){
 async function nativo(){if(!('BarcodeDetector' in window))return null;try{const f=await BarcodeDetector.getSupportedFormats();if(!f.includes('code_128'))return null;return new BarcodeDetector({formats:f.filter(x=>['code_128','itf','ean_13','code_39','qr_code','data_matrix'].includes(x))})}catch(e){return null}}
 function abrirLeitor(ctx){
   LEITOR.ctx=ctx;LEITOR.lido=false;
-  $('modal').innerHTML=`<div class="ov"><div class="dlg" role="dialog" aria-modal="true">
-   <div class="dh"><h4>Ler código de barras</h4><button class="btn btn-g btn-sm" onclick="fechaLeitor()" aria-label="Fechar">${ic('x')}</button></div>
-   <div class="db"><div class="scan" id="scanBox"><video id="scanVid" playsinline muted></video><div class="guia"></div><div class="msg" id="scanMsg">Abrindo a câmera…</div></div>
-    <p class="sm mut" style="margin:10px 0 0">Aponte para o código de barras da DANFE, do DACTE ou da etiqueta de volume, dentro do retângulo.</p>
-    <p class="sm" style="margin:6px 0 0"><a href="danfe-exemplo.png" target="_blank" rel="noopener">DANFE de exemplo</a> · <a href="etiqueta-exemplo.png" target="_blank" rel="noopener">etiqueta de exemplo</a> <span class="mut">(abra em outra tela para testar)</span></p></div>
-   <div class="df" style="flex-wrap:wrap"><label class="btn btn-s">${ic('camera')}Ler de uma foto<input id="scanFoto" type="file" accept="image/*" capture="environment" hidden onchange="leFoto(this)"></label>
-    <button class="btn btn-s" onclick="digitarChave()">Digitar chave</button></div></div></div>`;
+  $('modal').innerHTML=`<div class="lt" id="scanBox" role="dialog" aria-modal="true" aria-label="Ler código de barras">
+   <video id="scanVid" playsinline muted></video>
+   <div class="guia"><i></i><i></i><i></i><i></i><b></b></div>
+   <div class="lt-top"><button class="lt-bt" onclick="fechaLeitor()" aria-label="Fechar">${ic('x')}</button><h4>Ler código de barras</h4>
+    <button class="lt-bt" id="scanLuz" hidden onclick="lanterna()" aria-label="Lanterna">Lanterna</button></div>
+   <div class="lt-base"><p class="msg" id="scanMsg" aria-live="polite">Abrindo a câmera…</p>
+    <p class="dica">Encaixe o código de barras da DANFE, do DACTE ou da etiqueta na faixa. A leitura é automática. Se o código não couber, vire o aparelho de lado.</p>
+    <div class="bts"><label class="lt-bt">${ic('camera')}Ler de uma foto<input id="scanFoto" type="file" accept="image/*" capture="environment" hidden onchange="leFoto(this)"></label>
+     <button class="lt-bt" onclick="digitarChave()">Digitar chave</button></div>
+    <p class="dica" style="margin:12px auto 0;font-size:12px">Para testar: <a href="danfe-exemplo.png" target="_blank" rel="noopener">DANFE de exemplo</a> · <a href="etiqueta-exemplo.png" target="_blank" rel="noopener">etiqueta de exemplo</a> (abra em outra tela)</p></div></div>`;
   iniciaCamera();
 }
 async function iniciaCamera(){
@@ -661,19 +682,24 @@ async function iniciaCamera(){
     const det=await nativo();
     if(det){
       LEITOR.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
-      const v=$('scanVid');if(!v){paraCamera();return}v.srcObject=LEITOR.stream;await v.play();msg('Procurando código…');
+      const v=$('scanVid');if(!v){paraCamera();return}v.srcObject=LEITOR.stream;await v.play();preparaLuz();msg("Procurando o código…");
       LEITOR.timer=setInterval(async()=>{if(LEITOR.lido||!$('scanVid'))return;try{const r=await det.detect(v);if(r.length)achou(r[0].rawValue)}catch(e){}},250);
     }else{
       msg('Carregando leitor…');await carregaZXing();if(!$('scanVid'))return;
       LEITOR.zxr=zxLeitor();
       LEITOR.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
-      const v=$('scanVid');if(!v){paraCamera();return}v.srcObject=LEITOR.stream;await v.play();msg('Procurando código…');
+      const v=$('scanVid');if(!v){paraCamera();return}v.srcObject=LEITOR.stream;await v.play();preparaLuz();msg("Procurando o código…");
       // lê só a faixa do retângulo-guia (mais rápido e mais certeiro que o quadro inteiro)
       LEITOR.timer=setInterval(()=>{if(LEITOR.lido||!$('scanVid')||!v.videoWidth)return;const W=v.videoWidth,H=v.videoHeight;
         const t=zxRecorte(v,Math.round(W*.04),Math.round(H*.30),Math.round(W*.92),Math.round(H*.40))||zxRecorte(v,0,0,W,H);if(t)achou(t)},300);
     }
   }catch(e){msg(e&&e.name=='NotAllowedError'?'Permissão da câmera negada. Use "Ler de uma foto" ou "Digitar chave".':'Não foi possível abrir a câmera. Use "Ler de uma foto" ou "Digitar chave".')}
 }
+// lanterna: só aparece se a câmera do aparelho suportar (Chrome no Android)
+function preparaLuz(){const tr=LEITOR.stream&&LEITOR.stream.getVideoTracks()[0];LEITOR.luz=false;
+  try{const c=tr&&tr.getCapabilities&&tr.getCapabilities();if(c&&c.torch){const b=$('scanLuz');if(b)b.hidden=false}}catch(e){}}
+async function lanterna(){const tr=LEITOR.stream&&LEITOR.stream.getVideoTracks()[0];if(!tr)return;
+  try{LEITOR.luz=!LEITOR.luz;await tr.applyConstraints({advanced:[{torch:LEITOR.luz}]});const b=$('scanLuz');if(b)b.classList.toggle('on',LEITOR.luz)}catch(e){LEITOR.luz=false}}
 function paraCamera(){clearInterval(LEITOR.timer);LEITOR.timer=null;if(LEITOR.stream){LEITOR.stream.getTracks().forEach(t=>t.stop());LEITOR.stream=null}}
 function fechaLeitor(){paraCamera();fecha()}
 async function leFoto(inp){
