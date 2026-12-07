@@ -206,9 +206,8 @@ td.num{font-variant-numeric:tabular-nums}
 .lt .guia i:nth-child(2){right:-2px;top:-2px;border-left:0;border-bottom:0;border-top-right-radius:14px}
 .lt .guia i:nth-child(3){left:-2px;bottom:-2px;border-right:0;border-top:0;border-bottom-left-radius:14px}
 .lt .guia i:nth-child(4){right:-2px;bottom:-2px;border-left:0;border-top:0;border-bottom-right-radius:14px}
-.lt .guia b{position:absolute;left:4%;right:4%;height:2px;background:var(--brand);box-shadow:0 0 10px var(--brand);top:50%;animation:ltLinha 1.8s ease-in-out infinite alternate}
-@keyframes ltLinha{from{top:12%}to{top:88%}}
-@media (prefers-reduced-motion:reduce){.lt .guia b{animation:none}}
+.lt .guia b{position:absolute;left:3%;right:3%;height:3px;border-radius:2px;background:#FF2D2D;box-shadow:0 0 12px 2px rgba(255,45,45,.85);top:8%;animation:ltLinha 1.6s ease-in-out infinite alternate!important}
+@keyframes ltLinha{from{top:8%}to{top:calc(92% - 3px)}}
 .lt.ok .guia i{border-color:#3DDC97}
 .lt-top{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;align-items:center;gap:8px;padding:max(12px,env(safe-area-inset-top)) 12px 24px;background:linear-gradient(rgba(0,0,0,.7),transparent)}
 .lt-top h4{margin:0;font-size:16px;font-weight:600;flex:1}
@@ -285,6 +284,7 @@ const D={
     ['Pneus',['Calibragem (inspeção visual)','Sulco e desgaste','Cortes ou bolhas','Estepe','Porcas das rodas'],true],
     ['Iluminação',['Faróis','Lanternas','Setas','Luz de freio','Luz de ré','Pisca-alerta'],true],
     ['Freios',['Pedal de freio','Freio de estacionamento','Sistema pneumático (se houver)'],true],
+    ['Quinta roda e engate (cavalo + carreta)',['Quinta roda travada no pino-rei (puxar para testar)','Quinta roda lubrificada e sem folga','Mangueiras de ar e cabo elétrico da carreta','Pés de apoio da carreta recolhidos'],true],
     ['Motor',['Nível de óleo','Arrefecimento','Vazamentos aparentes'],true],
     ['Cabine',['Retrovisores','Para-brisa e limpadores','Buzina','Cintos de segurança'],false],
     ['Equipamentos obrigatórios',['Extintor (validade)','Triângulo','Macaco e chave de roda'],true],
