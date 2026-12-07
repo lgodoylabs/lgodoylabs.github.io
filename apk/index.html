@@ -3,313 +3,595 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>APK Track (protótipo)</title>
+<title>APK Track</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--red:#E3051B;--red2:#b80416;--ink:#1d2330;--mut:#667085;--bg:#f3f4f6;--card:#fff;--line:#e4e7ec;--ok:#0072B2;--warn:#B34700;--bad:#D55E00;--good:#009E73}
-*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:var(--red);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 16px;flex-wrap:wrap}
-header b{font-size:20px;font-style:italic;letter-spacing:1px}header small{opacity:.85}
-.tabs{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
-.tabs button{background:rgba(255,255,255,.15);color:#fff;border:0;padding:7px 12px;border-radius:6px;cursor:pointer;font-size:14px}
-.tabs button.on{background:#fff;color:var(--red)}
-.faixa{background:#fff3cd;color:#7a5300;font-size:13px;padding:6px 16px;border-bottom:1px solid #f0d98a}
-main{padding:16px;max-width:1200px;margin:auto}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
-h2{font-size:18px;margin:0 0 10px}h3{font-size:15px;margin:0 0 8px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
-.kpi{background:#fff;border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:8px;padding:10px}
-.kpi .n{font-size:26px;font-weight:700}.kpi .t{font-size:13px;color:var(--mut)}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase}
-.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff}
-.btn{background:var(--red);color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;font-size:14px}
-.btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.ok{background:var(--good)}.btn.bad{background:var(--bad)}
-.tablewrap{overflow-x:auto}
-/* celular */
-/* app do motorista: ocupa a tela toda no celular; no tablet/computador usa a largura com 2-3 colunas */
-main.mot{padding:0;max-width:none}
-.mapp{display:flex;flex-direction:column;min-height:calc(100vh - 90px);max-width:1100px;margin:auto}
-.ptop{background:#fff;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:10px;order:0}
-.ptop .quem{font-weight:700}.ptop small{color:var(--mut)}
-.pbody{padding:12px 12px 80px;flex:1;order:2}
-.pnav{display:flex;background:#fff;border-top:1px solid var(--line);position:fixed;left:0;right:0;bottom:0;z-index:10;order:1}
-.pnav button{flex:1;border:0;background:none;padding:12px 0 14px;font-size:14px;color:var(--mut);cursor:pointer;border-top:3px solid transparent}
-.pnav button.on{color:var(--red);font-weight:700;border-top-color:var(--red)}
-.big{width:100%;padding:16px;font-size:17px;border-radius:12px;margin-bottom:10px}
-.pgrid{display:grid;gap:12px;grid-template-columns:1fr}.pgrid>.card{margin-bottom:0}
-.acoes{max-width:520px}
-@media (min-width:700px){
-  .pnav{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line)}
-  .pnav button{border-top:0;border-bottom:3px solid transparent;font-size:15px}.pnav button.on{border-bottom-color:var(--red)}
-  .pbody{padding:16px 20px 24px}
-  .pgrid{grid-template-columns:repeat(2,1fr)}
+:root{
+  --brand:#D7121F;--brand-d:#B00E19;
+  --ink:#0F172A;--ink2:#334155;--mut:#64748B;--line:#E2E8F0;--line2:#CBD5E1;
+  --bg:#F5F6F8;--panel:#FFFFFF;--side:#14171C;--side2:#1D2128;--sidetx:#A8B0BC;
+  --st-pend:#94A3B8;--st-sem:#E69F00;--st-env:#0072B2;--st-ok:#009E73;--st-oc:#D55E00;--st-tr:#56B4E9;
+  --r:6px;
 }
-@media (min-width:1050px){.pgrid{grid-template-columns:repeat(3,1fr)}}
-.item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;font-size:14px}
-.tri{display:flex;gap:4px;flex-shrink:0}
-.tri button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:10px 10px;min-height:44px;font-size:13px;cursor:pointer}
-.tri button.s-ok{background:var(--good);color:#fff}.tri button.s-pb{background:var(--bad);color:#fff}.tri button.s-na{background:#98a2b3;color:#fff}
-.aviso{border-left:5px solid var(--warn);background:#fff;border-radius:8px;padding:10px;margin-bottom:8px;font-size:14px}
-.login{max-width:360px;margin:40px auto}.login input,.f input,.f select,.f textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin:4px 0 10px;font-size:15px;font-family:inherit}
-.mut{color:var(--mut);font-size:13px}.row{display:flex;gap:10px;flex-wrap:wrap}.grow{flex:1;min-width:260px}
-.clock{font-size:34px;font-weight:700;text-align:center;margin:6px 0}
-.bar{height:10px;background:#e4e7ec;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
-.foto{width:90px;height:60px;background:repeating-linear-gradient(45deg,#ddd 0 6px,#eee 6px 12px);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#666}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-size:14px;line-height:1.45;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+a{color:var(--env,#0B5CAD)}
+
+/* faixa do protótipo */
+.proto{background:#0B0D10;color:#9AA3AF;font-size:12px;display:flex;align-items:center;gap:12px;padding:6px 16px;flex-wrap:wrap}
+.proto b{color:#E5E7EB;font-weight:600}
+.proto .seg{margin-left:auto;display:flex;background:#1F2329;border-radius:5px;padding:2px}
+.proto .seg button{border:0;background:none;color:#9AA3AF;padding:4px 10px;border-radius:4px;cursor:pointer;font-size:12px}
+.proto .seg button.on{background:#374151;color:#fff}
+@media (max-width:720px){.proto .txt,.proto .vc{display:none}.proto .seg{margin-left:auto;overflow-x:auto}.proto .seg button{padding:4px 8px}}
+
+/* botões e campos */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:var(--r);padding:8px 14px;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn-p{background:var(--brand);color:#fff}.btn-p:hover{background:var(--brand-d)}
+.btn-s{background:#fff;border-color:var(--line2);color:var(--ink)}.btn-s:hover{background:#F8FAFC}
+.btn-g{background:none;color:var(--ink2);padding:8px 10px}.btn-g:hover{background:#EEF1F4}
+.btn-d{background:#fff;border-color:#F1B5AE;color:#B42318}
+.btn-ok{background:#fff;border-color:#9AD9C4;color:#05704F}
+.btn-lg{padding:14px 18px;font-size:15px;width:100%}
+.btn-sm{padding:5px 10px;font-size:13px}
+.inp{width:100%;border:1px solid var(--line2);border-radius:var(--r);padding:9px 11px;background:#fff;outline:none}
+.inp:focus{border-color:#64748B;box-shadow:0 0 0 3px rgba(100,116,139,.15)}
+label.lb{display:block;font-size:12px;font-weight:600;color:var(--ink2);margin:0 0 5px}
+.fld{margin-bottom:14px}
+.mut{color:var(--mut)}.sm{font-size:12px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+
+/* status */
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;color:var(--ink2);white-space:nowrap}
+.st i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.flag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#B54708}
+.flag.bad{color:#B42318}
+
+/* painéis */
+.pn{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.pn-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.pn-h h3{margin:0;font-size:14px;font-weight:600}
+.pn-b{padding:14px 16px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+
+/* tabelas */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:11.5px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.03em;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);background:#FAFBFC;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid #EEF1F4;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#FAFBFC}
+td.num{font-variant-numeric:tabular-nums}
+.thumb{width:44px;height:32px;border-radius:4px;background:#E9EDF2;display:inline-flex;align-items:center;justify-content:center;color:#8A94A3;border:1px solid var(--line);cursor:pointer}
+.thumb svg.i{width:16px;height:16px}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:16px}
+.kpi{background:#fff;padding:14px 16px;cursor:default}
+.kpi .v{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kpi .l{font-size:12.5px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.kpi .l i{width:8px;height:8px;border-radius:50%;background:var(--c,#CBD5E1)}
+
+/* ===== escritório ===== */
+.shell{display:flex;min-height:calc(100vh - 31px)}
+.side{width:232px;background:var(--side);color:var(--sidetx);display:flex;flex-direction:column;flex-shrink:0}
+.side .brand{display:flex;align-items:center;gap:10px;padding:16px 16px 14px;border-bottom:1px solid #262B33}
+.side .brand img{width:34px;height:34px;border-radius:4px}
+.side .brand b{color:#fff;font-size:15px;font-weight:600;letter-spacing:.01em}.side .brand small{display:block;font-size:11px;color:#7C8593}
+.side nav{padding:10px 8px;flex:1}
+.side .grp{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:#6B7380;padding:14px 10px 6px}
+.side a.it{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:5px;color:var(--sidetx);text-decoration:none;cursor:pointer;font-weight:500;position:relative}
+.side a.it:hover{background:var(--side2);color:#E5E7EB}
+.side a.it.on{background:var(--side2);color:#fff}
+.side a.it.on:before{content:"";position:absolute;left:-8px;top:7px;bottom:7px;width:3px;background:var(--brand);border-radius:0 2px 2px 0}
+.side a.it .cnt{margin-left:auto;font-size:11px;background:#2A3039;color:#D1D5DB;padding:1px 7px;border-radius:9px}
+.side .me{border-top:1px solid #262B33;padding:12px 16px;display:flex;align-items:center;gap:10px;font-size:13px}
+.av{width:30px;height:30px;border-radius:50%;background:#374151;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0}
+.content{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{height:56px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 20px}
+.top h1{font-size:17px;font-weight:600;margin:0}
+.top .crumb{color:var(--mut);font-size:13px}
+.top select{width:auto;padding:6px 10px}
+.menu-b{display:none}
+.page{padding:20px;max-width:1400px;width:100%}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.toolbar .srch{position:relative;flex:1;min-width:200px;max-width:320px}
+.toolbar .srch svg{position:absolute;left:9px;top:9px;color:var(--mut)}
+.toolbar .srch .inp{padding-left:32px}
+.toolbar select.inp{width:auto}
+.subtabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.subtabs button{border:0;background:none;padding:10px 12px;font-weight:600;color:var(--mut);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.subtabs button.on{color:var(--ink);border-bottom-color:var(--brand)}
+.alrt{display:flex;gap:10px;padding:11px 16px;border-bottom:1px solid #EEF1F4;align-items:flex-start}
+.alrt:last-child{border-bottom:0}
+.alrt svg.i{margin-top:1px;color:#B54708}
+.alrt.bad svg.i{color:#B42318}
+.alrt .t{font-weight:600}
+@media (max-width:900px){
+  .side{position:fixed;z-index:40;top:0;bottom:0;left:0;transform:translateX(-100%);transition:transform .2s}
+  .side.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+  .menu-b{display:inline-flex}
+  .page{padding:14px}
+  .top{padding:0 12px}
+  .top .hide-m{display:none}
+}
+
+/* ===== login ===== */
+.login{display:grid;grid-template-columns:1fr 1fr;min-height:calc(100vh - 31px)}
+.login .lft{background:#14171C;color:#C9CFD8;padding:48px;display:flex;flex-direction:column;justify-content:space-between}
+.login .lft img{width:72px;border-radius:6px}
+.login .lft h2{color:#fff;font-size:26px;font-weight:600;margin:28px 0 10px;letter-spacing:-.01em;max-width:420px}
+.login .lft p{max-width:420px;margin:0}
+.login .lft ul{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:10px}
+.login .lft li{display:flex;gap:10px;align-items:center}
+.login .lft li svg{color:#fff}
+.login .rgt{display:flex;align-items:center;justify-content:center;padding:32px;background:#fff}
+.login form{width:100%;max-width:360px}
+.login form h3{font-size:20px;margin:0 0 4px;font-weight:600}
+@media (max-width:820px){.login{grid-template-columns:1fr}.login .lft{padding:24px}.login .lft ul,.login .lft .foot{display:none}.login .lft h2{font-size:20px;margin-top:16px}}
+
+/* ===== app do motorista ===== */
+.app{min-height:calc(100vh - 31px);display:flex;flex-direction:column}
+.abar{background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px 16px;position:sticky;top:0;z-index:20}
+.abar img{width:32px;height:32px;border-radius:4px}
+.abar .who{line-height:1.25}.abar .who b{font-weight:600}.abar .who small{color:var(--mut);font-size:12px;display:block}
+.atabs{display:flex;background:#fff;border-top:1px solid var(--line);position:fixed;left:0;right:0;bottom:0;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+.atabs button{flex:1;border:0;background:none;padding:8px 0 9px;font-size:11.5px;font-weight:500;color:var(--mut);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.atabs button svg.i{width:21px;height:21px}
+.atabs button.on{color:var(--brand)}
+.abody{flex:1;padding:16px 14px 90px;width:100%;max-width:1100px;margin:0 auto}
+.abody h2{font-size:18px;font-weight:600;margin:0 0 4px;letter-spacing:-.01em}
+.cols{display:grid;gap:14px;grid-template-columns:1fr}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 18px}
+.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:600}
+.banner{display:flex;gap:12px;background:#FFFAEB;border:1px solid #FEDF89;border-radius:8px;padding:12px 14px;margin-bottom:14px}
+.banner svg.i{color:#B54708;margin-top:2px}
+.ck{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #EEF1F4}
+.ck:last-child{border-bottom:0}
+.ck .nm{flex:1}
+.segc{display:flex;border:1px solid var(--line2);border-radius:var(--r);overflow:hidden;flex-shrink:0}
+.segc button{border:0;background:#fff;padding:9px 11px;min-height:40px;font-size:13px;font-weight:500;cursor:pointer;color:var(--ink2)}
+.segc button+button{border-left:1px solid var(--line2)}
+.segc button.ok{background:#E8F6F1;color:#05704F}
+.segc button.pb{background:#FDECEA;color:#B42318}
+.segc button.na{background:#EEF1F4;color:#334155}
+.ckpb{background:#FEF6F5;border:1px solid #F8D3CE;border-radius:6px;padding:10px;margin:4px 0 8px;display:grid;gap:8px}
+.state{font-size:28px;font-weight:600;letter-spacing:-.01em;margin:2px 0 10px}
+.meter{height:6px;background:#E9EDF2;border-radius:3px;overflow:hidden;margin:6px 0}
+.meter span{display:block;height:100%;background:#0072B2}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts .btn{padding:16px 10px}
+.acts .btn.cur{background:var(--ink);color:#fff;border-color:var(--ink)}
+.log{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #EEF1F4}
+.log:last-child{border-bottom:0}
+.dl{display:grid;gap:12px}
+.dlv .hd{display:flex;align-items:flex-start;gap:10px}
+.dlv .nf{font-weight:600}
+.dlv .dest{margin:6px 0 2px}
+.dlv .btns{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
+.dlv .lnk{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;color:var(--ink2);background:none;border:0;padding:0;cursor:pointer;font-weight:500}
+.note{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}
+.note svg.i{width:14px;height:14px}
+@media (min-width:720px){
+  .atabs{position:sticky;top:53px;bottom:auto;border-top:0;border-bottom:1px solid var(--line);justify-content:flex-start;padding:0 12px}
+  .atabs button{flex:0 0 auto;flex-direction:row;font-size:14px;padding:12px 16px;gap:8px;border-bottom:2px solid transparent}
+  .atabs button svg.i{width:18px;height:18px}
+  .atabs button.on{border-bottom-color:var(--brand)}
+  .abody{padding:20px 20px 32px}
+  .cols.c2{grid-template-columns:1fr 1fr}
+  .dl{grid-template-columns:1fr 1fr}
+}
+@media (min-width:1080px){.dl{grid-template-columns:repeat(3,1fr)}.cols.c3{grid-template-columns:repeat(3,1fr)}}
+
+/* janela (modal) */
+.ov{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.dlg{background:#fff;border-radius:10px;width:100%;max-width:440px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.dlg.wide{max-width:640px}
+.dlg .dh{display:flex;align-items:center;gap:10px;padding:16px 18px 6px}
+.dlg .dh h4{margin:0;font-size:16px;font-weight:600;flex:1}
+.dlg .db{padding:8px 18px 4px;color:var(--ink2)}
+.dlg .df{display:flex;justify-content:flex-end;gap:8px;padding:14px 18px 16px}
+.photo{background:#E9EDF2;border:1px solid var(--line);border-radius:6px;height:220px;display:flex;align-items:center;justify-content:center;color:#8A94A3;flex-direction:column;gap:6px}
 </style>
 </head>
 <body>
-<header>
-  <img src="logo-apk.png" alt="APK Transporte e Logística" style="height:46px;margin:-6px 0"><small>Track · protótipo com dados fictícios</small>
-  <div class="tabs" id="tabs"></div>
-</header>
-<div class="faixa">Protótipo para conversa: nenhum dado real, nada é gravado fora deste navegador. Nomes, placas e notas são inventados.</div>
-<main id="app"></main>
+<div class="proto"><b>Protótipo</b><span class="txt">Dados fictícios · nada é gravado fora deste navegador</span>
+  <div class="seg" id="seg"></div></div>
+<div id="app"></div>
+<div id="modal"></div>
 
 <script>
-// ---------- dados fictícios ----------
-const D = {
-  filiais:['Barueri','Jundiaí','SP Pq. Novo Mundo','Recife','Vitória'],
+/* ================= ícones ================= */
+const IC={
+  painel:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  doc:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  camera:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
+  box:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+  route:'<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.5"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  clip:'<rect x="5" y="4" width="14" height="17" rx="1"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/>',
+  mega:'<path d="M3 10v4h4l6 4V6L7 10z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6 6 0 0 1 3.5 5.5"/>',
+  truck:'<path d="M2 6h12v10H2zM14 10h4l3 3v3h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+  pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  alert:'<path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4M12 17v.5"/>',
+  check:'<path d="M5 12.5 10 17l9-10"/>',
+  scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/>',
+  out:'<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l4-4-4-4M14 12H4"/>',
+  sliders:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+  search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+  down:'<path d="M12 4v11M7 10l5 5 5-5M4 20h16"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+  home:'<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  shield:'<path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>'
+};
+const ic=(n,cls='')=>`<svg class="i ${cls}" viewBox="0 0 24 24">${IC[n]}</svg>`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ================= dados fictícios ================= */
+const D={
+  filiais:[['Barueri-SP','01.502.510/0001-20','Matriz'],['Jundiaí-SP','01.502.510/0003-91','Filial'],['São Paulo-SP · Pq. Novo Mundo','01.502.510/0035-79','Filial'],['Recife-PE','01.502.510/0033-07','Filial'],['Vitória-ES','01.502.510/0036-50','Filial']],
   motoristas:[
-    {id:1,nome:'Carlos Teste',login:'111.111.111-11',filial:'Barueri',placa:'TST-1A11',rota:'Barueri → Campinas'},
-    {id:2,nome:'Marcos Exemplo',login:'222.222.222-22',filial:'Barueri',placa:'TST-2B22',rota:'Barueri → Sorocaba'},
-    {id:3,nome:'José Fictício',login:'333.333.333-33',filial:'Jundiaí',placa:'TST-3C33',rota:'Jundiaí → Ribeirão Preto'},
-    {id:4,nome:'Paulo Demo',login:'444.444.444-44',filial:'Recife',placa:'TST-4D44',rota:'Recife → Caruaru'}],
+    {id:1,nome:'Carlos Teste',login:'111.111.111-11',filial:'Barueri-SP',placa:'TST-1A11',veic:'VUC 3/4',rota:'Barueri → Campinas'},
+    {id:2,nome:'Marcos Exemplo',login:'222.222.222-22',filial:'Barueri-SP',placa:'TST-2B22',veic:'Toco',rota:'Barueri → Sorocaba'},
+    {id:3,nome:'José Fictício',login:'333.333.333-33',filial:'Jundiaí-SP',placa:'TST-3C33',veic:'Truck',rota:'Jundiaí → Ribeirão Preto'},
+    {id:4,nome:'Paulo Demo',login:'444.444.444-44',filial:'Recife-PE',placa:'TST-4D44',veic:'Toco',rota:'Recife → Caruaru'}],
   entregas:[
-    {nf:'100201',cte:'55001',dest:'Loja Alfa Ltda',cid:'Campinas/SP',mot:1,sit:'Canhoto enviado'},
-    {nf:'100202',cte:'55002',dest:'Comércio Beta',cid:'Campinas/SP',mot:1,sit:'Pendente'},
-    {nf:'100203',cte:'55003',dest:'Distribuidora Gama',cid:'Valinhos/SP',mot:1,sit:'Pendente'},
-    {nf:'100204',cte:'55004',dest:'Mercado Delta',cid:'Sorocaba/SP',mot:2,sit:'Aprovado'},
-    {nf:'100205',cte:'55005',dest:'Atacado Épsilon',cid:'Sorocaba/SP',mot:2,sit:'Entregue sem canhoto'},
-    {nf:'100206',cte:'55006',dest:'Loja Zeta',cid:'Ribeirão Preto/SP',mot:3,sit:'Ocorrência',oc:'Cliente fechado'},
-    {nf:'100207',cte:'55007',dest:'Casa Eta',cid:'Caruaru/PE',mot:4,sit:'Canhoto enviado'},
-    {nf:'100208',cte:'55008',dest:'Empório Teta',cid:'Caruaru/PE',mot:4,sit:'Em trânsito (SSW)'}],
+    {nf:'100201',cte:'55001',dest:'Loja Alfa Ltda',cid:'Campinas/SP',mot:1,sit:'env',geo:{ok:1,lat:'-22.90560',lon:'-47.06080',prec:12,dist:35},hora:'09:12'},
+    {nf:'100202',cte:'55002',dest:'Comércio Beta',cid:'Campinas/SP',mot:1,sit:'pend'},
+    {nf:'100203',cte:'55003',dest:'Distribuidora Gama',cid:'Valinhos/SP',mot:1,sit:'pend'},
+    {nf:'100204',cte:'55004',dest:'Mercado Delta',cid:'Sorocaba/SP',mot:2,sit:'ok',geo:{ok:1,lat:'-23.50150',lon:'-47.45800',prec:20,dist:60},hora:'08:47'},
+    {nf:'100205',cte:'55005',dest:'Atacado Épsilon',cid:'Sorocaba/SP',mot:2,sit:'sem'},
+    {nf:'100206',cte:'55006',dest:'Loja Zeta',cid:'Ribeirão Preto/SP',mot:3,sit:'oc',oc:'Estabelecimento fechado'},
+    {nf:'100207',cte:'55007',dest:'Casa Eta',cid:'Caruaru/PE',mot:4,sit:'env',geo:{ok:1,lat:'-8.28330',lon:'-35.97600',prec:25,dist:1850},hora:'10:05'},
+    {nf:'100208',cte:'55008',dest:'Empório Teta',cid:'Caruaru/PE',mot:4,sit:'tr'}],
   checklist:[
-    ['Pneus',['Calibragem (visual)','Sulco / desgaste','Cortes ou bolhas','Estepe','Porcas das rodas'],true],
-    ['Luzes',['Faróis','Lanternas','Setas','Luz de freio','Luz de ré','Pisca-alerta'],true],
-    ['Freios',['Pedal de freio','Freio de estacionamento','Ar do freio (se a ar)'],true],
-    ['Motor',['Nível de óleo','Água / arrefecimento','Vazamentos'],true],
-    ['Cabine',['Retrovisores','Para-brisa e limpador','Buzina','Cinto de segurança'],false],
-    ['Segurança',['Extintor (validade)','Triângulo','Macaco e chave de roda'],true],
-    ['Documentos',['CRLV','CNH','Tacógrafo / disco'],true],
+    ['Pneus',['Calibragem (inspeção visual)','Sulco e desgaste','Cortes ou bolhas','Estepe','Porcas das rodas'],true],
+    ['Iluminação',['Faróis','Lanternas','Setas','Luz de freio','Luz de ré','Pisca-alerta'],true],
+    ['Freios',['Pedal de freio','Freio de estacionamento','Sistema pneumático (se houver)'],true],
+    ['Motor',['Nível de óleo','Arrefecimento','Vazamentos aparentes'],true],
+    ['Cabine',['Retrovisores','Para-brisa e limpadores','Buzina','Cintos de segurança'],false],
+    ['Equipamentos obrigatórios',['Extintor (validade)','Triângulo','Macaco e chave de roda'],true],
+    ['Documentação',['CRLV','CNH','Tacógrafo'],true],
     ['Carga',['Baú / lona','Travas e amarração'],true]],
   avisos:[
-    {t:'Feriado 25/12: escala especial',txt:'Filiais fechadas no dia 25. Confira sua escala da semana.',imp:true,lidos:[2]},
-    {t:'Novo procedimento de canhoto',txt:'Fotografar o canhoto inteiro, com data e assinatura legíveis.',imp:false,lidos:[1,2,3]}],
-  reprovados:[{placa:'TST-3C33',mot:'José Fictício',item:'Luzes: Luz de freio',hora:'06:12',sit:'Aguardando liberação'}],
+    {t:'Escala especial no feriado de 25/12',txt:'As filiais não operam no dia 25. Confira sua escala da semana com o tráfego.',imp:true,data:'07/12',lidos:[2]},
+    {t:'Padrão de foto do canhoto',txt:'Fotografe o canhoto inteiro, com data, nome legível e assinatura do recebedor.',imp:false,data:'02/12',lidos:[1,2,3]}],
+  reprovados:[{placa:'TST-3C33',mot:'José Fictício',item:'Iluminação · Luz de freio',hora:'06:12',sit:'aguard'}],
   jornada:[
     {mot:'Carlos Teste',ini:'06:00',dir:'4h10',pausa:'0h30',esp:'0h40',total:'5h20',alerta:''},
-    {mot:'Marcos Exemplo',ini:'05:30',dir:'5h20',pausa:'0h00',esp:'0h15',total:'5h35',alerta:'5h20 de direção sem pausa: parar em 10 min'},
+    {mot:'Marcos Exemplo',ini:'05:30',dir:'5h20',pausa:'0h00',esp:'0h15',total:'5h35',alerta:'5h20 de direção contínua: pausa obrigatória em 10 min'},
     {mot:'José Fictício',ini:'06:05',dir:'0h00',pausa:'0h00',esp:'0h00',total:'0h45',alerta:'Veículo aguardando liberação do checklist'},
-    {mot:'Paulo Demo',ini:'07:00',dir:'3h00',pausa:'0h30',esp:'1h10',total:'4h40',alerta:''}]
+    {mot:'Paulo Demo',ini:'07:00',dir:'3h00',pausa:'0h30',esp:'1h10',total:'4h40',alerta:''}],
+  fotos:[
+    {momento:'Carregamento',nf:'—',avaria:true,obs:'2 volumes amassados no fundo do baú',hora:'05:48',geo:{ok:1,lat:'-23.50110',lon:'-46.87600',prec:15},mot:'Marcos Exemplo',placa:'TST-2B22'},
+    {momento:'Entrega',nf:'100204',avaria:false,obs:'',hora:'08:46',geo:{ok:1,lat:'-23.50150',lon:'-47.45800',prec:20},mot:'Marcos Exemplo',placa:'TST-2B22'}]
 };
-const COR={'Pendente':'#98a2b3','Entregue sem canhoto':'#B34700','Canhoto enviado':'#0072B2','Aprovado':'#009E73','Ocorrência':'#D55E00','Em trânsito (SSW)':'#56B4E9'};
-const tag=s=>`<span class="tag" style="background:${COR[s]||'#667085'}">${s}</span>`;
-const S={perfil:'motorista',logado:{},ptab:'hoje',jornada:null,chk:{},km:''};
+const SIT={pend:['Pendente','var(--st-pend)'],sem:['Entregue sem canhoto','var(--st-sem)'],env:['Canhoto a conferir','var(--st-env)'],ok:['Canhoto aprovado','var(--st-ok)'],oc:['Ocorrência','var(--st-oc)'],tr:['Em trânsito (SSW)','var(--st-tr)']};
+const st=k=>`<span class="st" style="--c:${SIT[k][1]}"><i></i>${SIT[k][0]}</span>`;
+const mot=id=>D.motoristas.find(m=>m.id==id);
+const hora=()=>new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const osm=g=>`https://www.openstreetmap.org/?mlat=${g.lat}&mlon=${g.lon}#map=17/${g.lat}/${g.lon}`;
+const LIMITE=500; // metros: acima disso, "fora do local"
+
+/* ================= estado ================= */
+const S={perfil:'motorista',logado:{},page:'painel',sub:'usuarios',tab:'hoje',jornada:null,chk:{},km:'',q:'',fsit:'',fmot:'',side:false};
 const $=id=>document.getElementById(id);
 
-// ---------- topo ----------
-const PERFIS=[['motorista','Motorista'],['operacao','Operação'],['gestor','Gestor'],['admin','Administrador']];
-function tabs(){$('tabs').innerHTML=PERFIS.map(([k,n])=>`<button class="${S.perfil==k?'on':''}" onclick="S.perfil='${k}';render()">${n}</button>`).join('')}
+/* ================= janela ================= */
+let MH={};
+function modal({titulo,corpo,botoes=[['Fechar','btn-s',null]],wide}){
+  MH={};
+  $('modal').innerHTML=`<div class="ov" onclick="if(event.target===this)fecha()"><div class="dlg ${wide?'wide':''}" role="dialog" aria-modal="true">
+   <div class="dh"><h4>${titulo}</h4><button class="btn btn-g btn-sm" onclick="fecha()" aria-label="Fechar">${ic('x')}</button></div>
+   <div class="db">${corpo}</div>
+   <div class="df">${botoes.map(([t,c,fn],i)=>{MH[i]=fn;return `<button class="btn ${c}" data-b="${i}" onclick="clicaB(${i})">${t}</button>`}).join('')}</div></div></div>`;
+  const f=$('modal').querySelector('input,textarea,select');if(f)f.focus();
+}
+function fecha(){$('modal').innerHTML=''}
+function clicaB(i){const fn=MH[i];const v=$('mval')?$('mval').value:null;const sel=$('msel')?$('msel').value:null;fecha();if(fn)fn(v,sel)}
+const aviso=(titulo,txt)=>modal({titulo,corpo:`<p style="margin:0">${txt}</p>`,botoes:[['Entendi','btn-p',null]]});
 
-// ---------- login ----------
+/* ================= topo do protótipo ================= */
+const PERFIS=[['motorista','Motorista'],['operacao','Operação'],['gestor','Gestor de filial'],['admin','Administrador']];
+function seg(){$('seg').innerHTML='<span class="vc" style="padding:4px 8px">Ver como</span>'+PERFIS.map(([k,n])=>`<button class="${S.perfil==k?'on':''}" onclick="trocaPerfil('${k}')">${innerWidth<720&&k=='gestor'?'Gestor':innerWidth<720&&k=='admin'?'Admin':n}</button>`).join('')}
+function trocaPerfil(k){S.perfil=k;S.page='painel';S.side=false;render()}
+
+/* ================= login ================= */
 function login(p){
-  const mot=p=='motorista';
-  return `<div class="card login"><img src="logo-apk.png" alt="APK Transporte e Logística" style="width:110px;display:block;margin:0 auto 10px;border-radius:10px"><h2>${mot?'Entrar como motorista':'Entrar no escritório'}</h2>
-  <p class="mut">${mot?'Cada motorista tem o seu login (CPF ou matrícula) e senha própria.':p=='admin'?'Login do administrador, separado dos demais, com código de confirmação (2º fator).':'Login pessoal por e-mail.'}</p>
-  <label>${mot?'CPF ou matrícula':'E-mail'}</label><input id="lg" placeholder="${mot?'111.111.111-11':'nome@apk.exemplo'}" value="${mot?'111.111.111-11':p=='admin'?'admin@apk.exemplo':'operacao@apk.exemplo'}">
-  <label>Senha</label><input type="password" value="••••••">
-  ${p=='admin'?'<label>Código de confirmação</label><input value="123456">':''}
-  <button class="btn big" onclick="S.logado.${p}=1;render()">Entrar</button>
-  <p class="mut">Protótipo: qualquer valor entra.</p></div>`;
+  const m=p=='motorista',a=p=='admin';
+  return `<div class="login"><div class="lft"><div><img src="logo-apk.png" alt="APK Transporte e Logística">
+   <h2>${m?'Aplicativo do motorista':'Gestão de entregas, canhotos e jornada'}</h2>
+   <p>${m?'Escala do dia, checklist do veículo, jornada e comprovantes de entrega em um só lugar.':'Rastreio integrado ao SSW, conferência de canhotos, controle de jornada e frota das filiais APK.'}</p>
+   <ul><li>${ic('route')}Rastreio por chave da NF-e</li><li>${ic('camera')}Canhoto com foto e localização</li><li>${ic('clip')}Checklist de saída do veículo</li><li>${ic('clock')}Jornada conforme Lei 13.103</li></ul></div>
+   <div class="foot sm" style="color:#6B7380">APK Logística e Transporte Ltda · CNPJ 01.502.510/0001-20</div></div>
+  <div class="rgt"><form onsubmit="event.preventDefault();S.logado.${p}=1;render()">
+   <h3>Entrar</h3><p class="mut" style="margin:0 0 22px">${m?'Use seu CPF ou matrícula. A senha é pessoal.':a?'Acesso do administrador, com código de verificação.':'Acesso da equipe de operação e gestão.'}</p>
+   <div class="fld"><label class="lb">${m?'CPF ou matrícula':'E-mail corporativo'}</label><input class="inp" value="${m?'111.111.111-11':a?'admin@apk.exemplo':p=='gestor'?'gestor.barueri@apk.exemplo':'operacao.barueri@apk.exemplo'}"></div>
+   <div class="fld"><label class="lb">Senha</label><input class="inp" type="password" value="senha-ficticia"></div>
+   ${a?`<div class="fld"><label class="lb">Código de verificação</label><input class="inp" inputmode="numeric" value="482 913"></div>`:''}
+   <button class="btn btn-p btn-lg" type="submit">Entrar</button>
+   <p class="sm mut" style="margin-top:14px">${m?'Esqueceu a senha? Fale com o gestor da sua filial.':'Protótipo: qualquer valor é aceito.'}</p></form></div></div>`;
 }
 
-// ---------- motorista ----------
+/* ================= app do motorista ================= */
 const eu=()=>D.motoristas[0];
-function motorista(){
-  const nav=[['hoje','Hoje'],['jornada','Jornada'],['entregas','Entregas'],['avisos','Avisos']];
-  let body='';
-  if(S.ptab=='hoje')body=mHoje();
-  if(S.ptab=='checklist')body=mChecklist();
-  if(S.ptab=='jornada')body=mJornada();
-  if(S.ptab=='entregas')body=mEntregas();
-  if(S.ptab=='avisos')body=mAvisos();
-  return `<div class="mapp">
-   <div class="ptop"><div><div class="quem">${eu().nome}</div><small>${eu().placa} · ${eu().rota}</small></div></div>
-   <div class="pnav">${nav.map(([k,n])=>`<button class="${S.ptab==k?'on':''}" onclick="S.ptab='${k}';render()">${n}</button>`).join('')}</div>
-   <div class="pbody">${body}</div>
-  </div>`;
+function appMot(){
+  const tabs=[['hoje','Hoje','home'],['jornada','Jornada','clock'],['entregas','Entregas','box'],['avisos','Avisos','mega']];
+  const nAv=D.avisos.filter(a=>!a.lidos.includes(1)).length;
+  const corpo={hoje:mHoje,checklist:mCheck,jornada:mJornada,entregas:mEntregas,avisos:mAvisos}[S.tab]();
+  return `<div class="app">
+   <div class="abar"><img src="logo-apk.png" alt="APK"><div class="who"><b>${eu().nome}</b><small>${eu().placa} · ${eu().veic}</small></div>
+    <span class="sp"></span><button class="btn btn-g" onclick="S.logado.motorista=0;render()" aria-label="Sair">${ic('out')}</button></div>
+   <nav class="atabs">${tabs.map(([k,n,i])=>`<button class="${S.tab==k||(k=='hoje'&&S.tab=='checklist')?'on':''}" onclick="S.tab='${k}';render()">${ic(i)}<span>${n}${k=='avisos'&&nAv?` (${nAv})`:''}</span></button>`).join('')}</nav>
+   <main class="abody">${corpo}</main></div>`;
 }
 function mHoje(){
-  const naoLido=D.avisos.filter(a=>a.imp&&!a.lidos.includes(1));
-  return `${naoLido.map(a=>`<div class="aviso"><b>⚠ ${a.t}</b><br>${a.txt}<br><button class="btn sec" style="margin-top:6px" onclick="lerAviso('${a.t}')">Li e entendi</button></div>`).join('')}
-  <div class="pgrid"><div class="card"><h3>Escala de hoje</h3><div class="mut">Caminhão</div><b>${eu().placa}</b><div class="mut" style="margin-top:6px">Rota</div><b>${eu().rota}</b>
-  <div class="mut" style="margin-top:6px">Entregas</div><b>${D.entregas.filter(e=>e.mot==1).length}</b></div>
-  <div class="card"><h3>Jornada</h3>${S.jornada?`<button class="btn big sec" onclick="S.ptab='jornada';render()">Jornada em andamento →</button>`
-   :`<button class="btn big" onclick="S.ptab='checklist';render()">Iniciar jornada</button><p class="mut">Ao iniciar, faça o checklist do veículo.</p>`}</div></div>`;
+  const imp=D.avisos.filter(a=>a.imp&&!a.lidos.includes(1));
+  const minhas=D.entregas.filter(e=>e.mot==1);
+  const dia=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'});
+  return `${imp.map(a=>`<div class="banner">${ic('alert')}<div style="flex:1"><b>${esc(a.t)}</b><div class="mut">${esc(a.txt)}</div>
+    <button class="btn btn-s btn-sm" style="margin-top:8px" onclick="lerAviso('${esc(a.t)}')">Confirmar leitura</button></div></div>`).join('')}
+   <h2>Escala de hoje</h2><p class="mut" style="margin:0 0 14px;text-transform:capitalize">${dia}</p>
+   <div class="cols c2"><div class="pn"><div class="pn-b"><dl class="kv">
+     <dt>Veículo</dt><dd>${eu().placa} · ${eu().veic}</dd><dt>Rota</dt><dd>${eu().rota}</dd>
+     <dt>Entregas</dt><dd>${minhas.length}</dd><dt>Filial</dt><dd>${eu().filial}</dd></dl></div></div>
+    <div class="pn"><div class="pn-b">${S.jornada?`<div class="mut sm">Jornada iniciada às ${S.jornada.log[S.jornada.log.length-1][1]}</div><div class="state" style="font-size:20px">${S.jornada.estado}</div>
+      <button class="btn btn-s btn-lg" onclick="S.tab='jornada';render()">Abrir jornada</button>`
+     :`<div class="mut sm" style="margin-bottom:10px">Antes de sair, faça o checklist do veículo. Itens críticos com problema precisam de liberação do gestor.</div>
+      <button class="btn btn-p btn-lg" onclick="S.tab='checklist';render()">Iniciar jornada</button>`}</div></div></div>`;
 }
-function mChecklist(){
-  let h=`<h3>Checklist de saída · ${eu().placa}</h3><div class="acoes"><label class="mut">Km inicial</label>
-  <input class="f" inputmode="numeric" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin-bottom:10px" value="${S.km}" oninput="S.km=this.value" placeholder="ex.: 184.320"></div><div class="pgrid">`;
-  D.checklist.forEach(([g,itens,crit],gi)=>{
-    h+=`${gi?'</div>':''}<div class="card"><div style="margin:0 0 8px"><b>${g}</b><span class="mut">${crit?' · crítico':''}</span></div>`;
-    itens.forEach(it=>{const k=g+': '+it,v=S.chk[k];
-      h+=`<div class="item"><span>${it}</span><span class="tri">
-      <button class="${v=='ok'?'s-ok':''}" onclick="chk('${k}','ok')">OK</button>
-      <button class="${v=='pb'?'s-pb':''}" onclick="chk('${k}','pb')">Problema</button>
-      <button class="${v=='na'?'s-na':''}" onclick="chk('${k}','na')">N/A</button></span></div>
-      ${v=='pb'?`<div class="item" style="flex-direction:column;align-items:stretch"><span class="mut">Foto e comentário obrigatórios</span><input type="file" accept="image/*" capture="environment"><input placeholder="O que está errado?" style="padding:8px;border:1px solid var(--line);border-radius:6px"></div>`:''}`;});
-  });
+function mCheck(){
   const total=D.checklist.reduce((s,x)=>s+x[1].length,0),feitos=Object.keys(S.chk).length;
-  h+=`</div></div><div class="acoes" style="margin-top:14px"><p class="mut">${feitos} de ${total} itens conferidos</p><button class="btn big" onclick="fimChecklist(${total})">Concluir checklist e iniciar</button>
-  <button class="btn big sec" onclick="tudoOk()">(protótipo) marcar tudo OK</button></div>`;
-  return h;
+  return `<div class="row" style="margin-bottom:14px"><div><h2>Checklist de saída</h2><div class="mut">${eu().placa} · ${eu().veic} · ${feitos} de ${total} itens</div></div><span class="sp"></span>
+    <button class="btn btn-g btn-sm" onclick="tudoOk()">Preencher como conforme (protótipo)</button></div>
+   <div class="fld" style="max-width:280px"><label class="lb">Hodômetro na saída (km)</label><input class="inp" inputmode="numeric" placeholder="184.320" value="${esc(S.km)}" oninput="S.km=this.value"></div>
+   <div class="cols c2">${D.checklist.map(([g,itens,crit])=>`<div class="pn"><div class="pn-h"><h3>${g}</h3><span class="sp"></span>${crit?'<span class="sm mut">Crítico</span>':''}</div>
+    <div class="pn-b" style="padding-top:4px;padding-bottom:4px">${itens.map(it=>{const k=g+'|'+it,v=S.chk[k];
+      return `<div class="ck"><span class="nm">${it}</span><div class="segc">
+        <button class="${v=='ok'?'ok':''}" onclick="chk('${k}','ok')">Conforme</button>
+        <button class="${v=='pb'?'pb':''}" onclick="chk('${k}','pb')">Problema</button>
+        <button class="${v=='na'?'na':''}" onclick="chk('${k}','na')">N/A</button></div></div>
+        ${v=='pb'?`<div class="ckpb"><label class="btn btn-s">${ic('camera')}Fotografar o problema<input type="file" accept="image/*" capture="environment" hidden></label>
+         <textarea class="inp" rows="2" placeholder="Descreva o problema"></textarea></div>`:''}`}).join('')}</div></div>`).join('')}</div>
+   <div style="max-width:520px;margin-top:16px"><button class="btn btn-p btn-lg" onclick="fimCheck(${total})">Concluir checklist e iniciar jornada</button></div>`;
 }
 function chk(k,v){S.chk[k]=v;render()}
-function tudoOk(){D.checklist.forEach(([g,it])=>it.forEach(i=>S.chk[g+': '+i]='ok'));render()}
-function fimChecklist(total){
-  if(Object.keys(S.chk).length<total){alert('Confira todos os itens antes de iniciar.');return}
-  const crit=Object.entries(S.chk).filter(([k,v])=>v=='pb'&&D.checklist.find(c=>k.startsWith(c[0]+':'))[2]);
-  S.jornada={ini:new Date(),estado:'Direção',log:[['Início da jornada',hora()]]};
-  if(crit.length){D.reprovados.unshift({placa:eu().placa,mot:eu().nome,item:crit.map(c=>c[0]).join(', '),hora:hora(),sit:'Aguardando liberação'});
-    alert('Item crítico com problema: o gestor foi avisado. Aguarde a liberação antes de sair.');S.jornada.estado='Aguardando liberação'}
-  S.ptab='jornada';render();
+function tudoOk(){D.checklist.forEach(([g,it])=>it.forEach(i=>S.chk[g+'|'+i]='ok'));render()}
+function fimCheck(total){
+  if(Object.keys(S.chk).length<total){aviso('Checklist incompleto','Responda todos os itens antes de iniciar a jornada.');return}
+  const crit=Object.entries(S.chk).filter(([k,v])=>v=='pb'&&D.checklist.find(c=>c[0]==k.split('|')[0])[2]).map(([k])=>k.replace('|',' · '));
+  S.jornada={estado:'Direção',log:[['Início da jornada',hora()]]};
+  if(crit.length){D.reprovados.unshift({placa:eu().placa,mot:eu().nome,item:crit.join(', '),hora:hora(),sit:'aguard'});S.jornada.estado='Aguardando liberação';
+    aviso('Veículo aguardando liberação',`Item crítico com problema: <b>${esc(crit.join(', '))}</b>. O gestor da filial foi notificado. Aguarde a liberação antes de sair.`)}
+  S.tab='jornada';render();
 }
-const hora=()=>new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
 function mJornada(){
-  if(!S.jornada)return `<p>Jornada não iniciada.</p><button class="btn big" onclick="S.ptab='checklist';render()">Iniciar jornada</button>`;
-  const est=['Direção','Pausa','Refeição','Espera (carga/descarga)'];
-  return `<div class="pgrid"><div class="card" style="text-align:center"><div class="mut">Agora</div><div class="clock">${S.jornada.estado}</div>
-  <div class="mut">Direção contínua: 4h10 de 5h30</div><div class="bar"><i style="width:76%"></i></div>
-  <p class="mut">Lei 13.103: 30 min de descanso a cada 5h30 de direção (parâmetro editável pelo RH).</p></div>
-  <div class="card">${est.map(e=>`<button class="btn big ${S.jornada.estado==e?'':'sec'}" onclick="muda('${e}')">${e}</button>`).join('')}
-  <button class="btn big bad" style="margin-bottom:0" onclick="if(confirm('Encerrar a jornada?')){S.jornada=null;S.chk={};S.ptab='hoje';render()}">Encerrar jornada</button></div>
-  <div class="card"><h3>Registro de hoje</h3>${S.jornada.log.map(l=>`<div class="item"><span>${l[0]}</span><b>${l[1]}</b></div>`).join('')}</div></div>`;
+  if(!S.jornada)return `<h2>Jornada</h2><p class="mut">Nenhuma jornada em andamento.</p><div style="max-width:420px"><button class="btn btn-p btn-lg" onclick="S.tab='checklist';render()">Iniciar jornada</button></div>`;
+  const est=['Direção','Pausa','Refeição','Espera'];
+  return `<h2 style="margin-bottom:14px">Jornada</h2><div class="cols c3">
+   <div class="pn"><div class="pn-b"><div class="mut sm">Situação atual</div><div class="state">${S.jornada.estado}</div>
+    <div class="row sm"><span class="mut">Direção contínua</span><span class="sp"></span><b>4h10 / 5h30</b></div><div class="meter"><span style="width:76%"></span></div>
+    <div class="row sm"><span class="mut">Jornada do dia</span><span class="sp"></span><b>5h20 / 8h00</b></div><div class="meter"><span style="width:66%;background:#64748B"></span></div>
+    <p class="sm mut" style="margin:10px 0 0">Referência: Lei 13.103/2015. Limites configurados pelo RH da APK.</p></div></div>
+   <div class="pn"><div class="pn-b"><div class="acts">${est.map(e=>`<button class="btn btn-s ${S.jornada.estado==e?'cur':''}" onclick="muda('${e}')">${e}</button>`).join('')}</div>
+    <button class="btn btn-d btn-lg" style="margin-top:10px" onclick="encerra()">Encerrar jornada</button></div></div>
+   <div class="pn"><div class="pn-h"><h3>Registros de hoje</h3></div><div class="pn-b" style="padding-top:4px;padding-bottom:4px">${S.jornada.log.map(l=>`<div class="log"><span>${l[0]}</span><span class="mut">${l[1]}</span></div>`).join('')}</div></div></div>`;
 }
-function muda(e){S.jornada.estado=e;S.jornada.log.unshift([e,hora()]);render()}
+function muda(e){if(S.jornada.estado==e)return;S.jornada.estado=e;S.jornada.log.unshift([e,hora()]);render()}
+function encerra(){modal({titulo:'Encerrar jornada',corpo:`<div class="fld"><label class="lb">Hodômetro na chegada (km)</label><input id="mval" class="inp" inputmode="numeric" placeholder="184.512"></div><p class="sm mut" style="margin:0">Informe também, se houver, avarias novas no veículo ao gestor.</p>`,
+  botoes:[['Cancelar','btn-s',null],['Encerrar','btn-p',()=>{S.jornada=null;S.chk={};S.tab='hoje';render()}]]})}
 function mEntregas(){
-  const nCar=FOTOS.filter(f=>f.momento=='carregamento').length;
-  return `<div class="row"><div class="acoes grow"><label class="btn big sec" style="display:block;text-align:center">📦 Fotos do carregamento${nCar?` (${nCar})`:''}<input type="file" accept="image/*" capture="environment" hidden onchange="fotoCarga('carregamento')"></label>
-  <p class="mut" style="margin-top:-4px">Opcional: carga no baú, volumes, lacre. Protege você de avaria que não foi sua.</p></div>
-  <div class="acoes grow"><button class="btn big sec" onclick="alert('Abre a câmera para ler o código de barras da DANFE (chave de 44 dígitos) e consulta o SSW.')">+ Ler DANFE (código de barras)</button></div></div><div class="pgrid">`
-  +D.entregas.filter(e=>e.mot==1).map(e=>{const nf=FOTOS.filter(f=>f.nf==e.nf).length;return `<div class="card"><b>NF ${e.nf}</b> · CT-e ${e.cte}<br>${e.dest}<br><span class="mut">${e.cid}</span><br>${tag(e.sit)}
-   ${e.sit=='Pendente'?`<div class="row" style="margin-top:8px"><label class="btn ok" style="flex:1;text-align:center">📷 Entregue: foto do canhoto<input type="file" accept="image/*" capture="environment" hidden onchange="entregue('${e.nf}')"></label>
-   <button class="btn sec" style="flex:1" onclick="ocorr('${e.nf}')">Ocorrência</button></div>`:''}
-   <label class="btn sec" style="display:block;text-align:center;margin-top:8px">📦 Fotos da carga na entrega${nf?` (${nf})`:''}<input type="file" accept="image/*" capture="environment" hidden onchange="fotoCarga('entrega','${e.nf}')"></label>
-   <p class="mut" style="margin:4px 0 0">📍 A localização é gravada junto com cada foto.</p></div>`}).join('')+'</div>';
+  const minhas=D.entregas.filter(e=>e.mot==1),nCar=D.fotos.filter(f=>f.momento=='Carregamento'&&f.placa==eu().placa).length;
+  return `<div class="row" style="margin-bottom:14px"><div><h2>Entregas</h2><div class="mut">${(n=>n==1?'1 pendente':n+' pendentes')(minhas.filter(e=>e.sit=='pend').length)} de ${minhas.length}</div></div><span class="sp"></span>
+    <label class="btn btn-s">${ic('box')}Fotos do carregamento${nCar?` · ${nCar}`:''}<input type="file" accept="image/*" capture="environment" hidden onchange="fotoCarga('Carregamento')"></label>
+    <button class="btn btn-s" onclick="aviso('Leitura da DANFE','A câmera lê o código de barras da DANFE (chave de 44 dígitos) e busca os dados da nota no SSW.')">${ic('scan')}Ler DANFE</button></div>
+   <div class="dl">${minhas.map(e=>{const n=D.fotos.filter(f=>f.nf==e.nf).length;return `<div class="pn dlv"><div class="pn-b">
+     <div class="hd"><div style="flex:1"><div class="nf">NF ${e.nf}</div><div class="sm mut">CT-e ${e.cte}</div></div>${st(e.sit)}</div>
+     <div class="dest">${esc(e.dest)}</div><div class="sm mut">${e.cid}</div>
+     ${e.sit=='pend'?`<div class="btns"><label class="btn btn-p">${ic('camera')}Registrar entrega<input type="file" accept="image/*" capture="environment" hidden onchange="entregue('${e.nf}')"></label>
+       <button class="btn btn-s" onclick="ocorr('${e.nf}')">Ocorrência</button></div>`:e.geo?`<div class="note" style="margin-top:10px">${ic('pin')}Canhoto enviado às ${e.hora} · ±${e.geo.prec} m</div>`:''}
+     <label class="lnk">${ic('box')}Fotos da carga${n?` (${n})`:''}<input type="file" accept="image/*" capture="environment" hidden onchange="fotoCarga('Entrega','${e.nf}')"></label>
+   </div></div>`}).join('')}</div>
+   <p class="note" style="margin-top:14px">${ic('pin')}A localização é registrada em cada foto. Sem internet, as fotos ficam no aparelho e são enviadas depois.</p>`;
 }
-// GPS obrigatório no anexo (canhoto, comprovante, foto de carga)
 function pegaGeo(cb){
-  if(!navigator.geolocation){cb({ok:false});return}
+  if(!navigator.geolocation){cb({ok:0});return}
   navigator.geolocation.getCurrentPosition(
-    p=>cb({ok:true,lat:p.coords.latitude.toFixed(5),lon:p.coords.longitude.toFixed(5),prec:Math.round(p.coords.accuracy),dist:Math.round(Math.random()*300)}),
-    ()=>{const m=prompt('Não foi possível pegar a localização. Ligue o GPS ou informe o motivo (ex.: subsolo, garagem):');cb({ok:false,motivo:m||''})},
+    p=>cb({ok:1,lat:p.coords.latitude.toFixed(5),lon:p.coords.longitude.toFixed(5),prec:Math.round(p.coords.accuracy),dist:Math.round(Math.random()*300)}),
+    ()=>modal({titulo:'Localização indisponível',corpo:`<p style="margin-top:0">Ative o GPS do aparelho. Se não for possível, informe o motivo:</p><input id="mval" class="inp" placeholder="Ex.: subsolo, garagem">`,
+      botoes:[['Enviar sem localização','btn-p',v=>cb({ok:0,motivo:v||''})]]}),
     {enableHighAccuracy:true,timeout:10000});
 }
 function entregue(nf){
   const e=D.entregas.find(x=>x.nf==nf);
-  pegaGeo(geo=>{e.sit='Canhoto enviado';e.geo=geo;
-    alert(geo.ok?`Canhoto guardado com localização (precisão ${geo.prec} m). Sem sinal, ele sobe sozinho quando a internet voltar.`
-      :'Canhoto guardado SEM localização: o escritório vai conferir.');render()});
+  pegaGeo(g=>{e.sit='env';e.geo=g;e.hora=hora();render();
+    aviso('Entrega registrada',g.ok?`Canhoto da NF ${nf} salvo com localização (precisão de ${g.prec} m).`:`Canhoto da NF ${nf} salvo sem localização. A operação vai conferir.`)});
 }
-const FOTOS=[]; // fotos da carga: {momento, nf, avaria, obs, hora, geo}
 function fotoCarga(momento,nf){
-  const avaria=confirm('Algum volume com avaria?\n\nOK = sim, com avaria · Cancelar = carga sem avaria');
-  const obs=avaria?(prompt('Descreva a avaria (volumes, tipo de dano):')||''):'';
-  pegaGeo(geo=>{FOTOS.unshift({momento,nf:nf||'carga geral',avaria,obs,hora:hora(),geo,placa:eu().placa,mot:eu().nome});
-    alert(`Foto do ${momento} guardada${geo.ok?' com localização':' sem localização'}.`+(avaria&&momento=='carregamento'?'\nA operação da filial foi avisada antes da saída.':''));render()});
+  const salva=(avaria,obs)=>pegaGeo(g=>{D.fotos.unshift({momento,nf:nf||'—',avaria,obs,hora:hora(),geo:g,mot:eu().nome,placa:eu().placa});render();
+    aviso('Foto registrada',`Foto do ${momento.toLowerCase()} salva${g.ok?' com localização':' sem localização'}.`+(avaria&&momento=='Carregamento'?' A operação da filial foi notificada antes da saída.':''))});
+  modal({titulo:'Condição da carga',corpo:`<p style="margin-top:0">A carga fotografada está em boas condições?</p>`,
+    botoes:[['Há avaria','btn-d',()=>modal({titulo:'Descreva a avaria',corpo:`<textarea id="mval" class="inp" rows="3" placeholder="Volumes afetados e tipo de dano"></textarea>`,botoes:[['Salvar','btn-p',v=>salva(true,v||'')]]})],
+            ['Sem avaria','btn-p',()=>salva(false,'')]]});
 }
-function ocorr(nf){const m=prompt('Motivo da ocorrência (ex.: cliente fechado, recusa, endereço não localizado):');if(m){const e=D.entregas.find(x=>x.nf==nf);e.sit='Ocorrência';e.oc=m;render()}}
-function mAvisos(){return '<div class="pgrid">'+D.avisos.map(a=>`<div class="aviso" style="margin:0;border-color:${a.imp?'var(--warn)':'var(--ok)'}"><b>${a.t}</b><br>${a.txt}<br>
-  ${a.lidos.includes(1)?'<span class="mut">✓ Lido</span>':`<button class="btn sec" style="margin-top:6px" onclick="lerAviso('${a.t}')">Li e entendi</button>`}</div>`).join('')+'</div>'}
+function ocorr(nf){
+  modal({titulo:`Ocorrência · NF ${nf}`,corpo:`<div class="fld"><label class="lb">Motivo</label><select id="msel" class="inp"><option>Estabelecimento fechado</option><option>Recusa do destinatário</option><option>Endereço não localizado</option><option>Mercadoria avariada</option><option>Falta de volumes</option><option>Outro</option></select></div>
+    <div class="fld"><label class="lb">Observação</label><textarea id="mval" class="inp" rows="2"></textarea></div><label class="btn btn-s">${ic('camera')}Anexar foto<input type="file" accept="image/*" capture="environment" hidden></label>`,
+    botoes:[['Cancelar','btn-s',null],['Registrar','btn-p',(v,s)=>{const e=D.entregas.find(x=>x.nf==nf);e.sit='oc';e.oc=s;render()}]]});
+}
+function mAvisos(){
+  return `<h2 style="margin-bottom:14px">Avisos</h2><div class="cols c2">${D.avisos.map(a=>`<div class="pn"><div class="pn-b">
+    <div class="row" style="gap:8px">${a.imp?`<span class="flag">${ic('alert')}Importante</span>`:''}<span class="sm mut">${a.data}</span></div>
+    <div style="font-weight:600;margin:6px 0 4px">${esc(a.t)}</div><div class="mut">${esc(a.txt)}</div>
+    <div style="margin-top:12px">${a.lidos.includes(1)?`<span class="st" style="--c:var(--st-ok)"><i></i>Leitura confirmada</span>`:`<button class="btn btn-s btn-sm" onclick="lerAviso('${esc(a.t)}')">Confirmar leitura</button>`}</div></div></div>`).join('')}</div>`;
+}
 function lerAviso(t){D.avisos.find(a=>a.t==t).lidos.push(1);render()}
 
-// ---------- operação ----------
-function painel(){
+/* ================= escritório ================= */
+const NAV=[
+  ['Operação',[['painel','Painel','painel'],['entregas','Entregas e canhotos','doc'],['fotos','Fotos da carga','camera'],['rastreio','Rastreio SSW','route'],['escala','Escala','cal'],['mural','Mural de avisos','mega']]],
+  ['Gestão',[['jornada','Jornada','clock'],['frota','Checklist e frota','truck']],'gestor'],
+  ['Administração',[['cadastros','Cadastros','users'],['parametros','Parâmetros','sliders']],'admin']];
+const PODE={operacao:0,gestor:1,admin:2},NIVEL={undefined:0,gestor:1,admin:2};
+const TIT={painel:'Painel',entregas:'Entregas e canhotos',fotos:'Fotos da carga',rastreio:'Rastreio SSW',escala:'Escala',mural:'Mural de avisos',jornada:'Jornada dos motoristas',frota:'Checklist e frota',cadastros:'Cadastros',parametros:'Parâmetros'};
+const USR={operacao:['Ana Operação','Operação · Barueri'],gestor:['Rui Gestor','Gestor · Barueri'],admin:['Administrador','Todas as filiais']};
+function escritorio(){
+  const p=S.perfil,niv=PODE[p];
+  const cnt={entregas:D.entregas.filter(e=>e.sit=='env').length,frota:D.reprovados.filter(r=>r.sit=='aguard').length};
+  const pg={painel:oPainel,entregas:oEntregas,fotos:oFotos,rastreio:oRastreio,escala:oEscala,mural:oMural,jornada:gJornada,frota:gFrota,cadastros:aCad,parametros:aParam}[S.page];
+  const u=USR[p];
+  return `<div class="shell"><aside class="side ${S.side?'open':''}">
+   <div class="brand"><img src="logo-apk.png" alt="APK"><div><b>APK Track</b><small>Transporte e Logística</small></div></div>
+   <nav>${NAV.filter(g=>NIVEL[g[2]]<=niv).map(([gn,its])=>`<div class="grp">${gn}</div>${its.map(([k,n,i])=>`<a class="it ${S.page==k?'on':''}" onclick="vai('${k}')">${ic(i)}${n}${cnt[k]?`<span class="cnt">${cnt[k]}</span>`:''}</a>`).join('')}`).join('')}</nav>
+   <div class="me"><div class="av">${u[0].split(' ').map(x=>x[0]).join('').slice(0,2)}</div><div style="flex:1;line-height:1.3"><div style="color:#E5E7EB">${u[0]}</div><div class="sm" style="color:#7C8593">${u[1]}</div></div>
+    <button class="btn btn-g btn-sm" style="color:#9AA3AF" onclick="S.logado['${p}']=0;render()" aria-label="Sair">${ic('out')}</button></div></aside>
+  <div class="content"><header class="top"><button class="btn btn-g menu-b" onclick="S.side=!S.side;render()" aria-label="Menu">${ic('menu')}</button>
+    <h1>${TIT[S.page]}</h1><span class="sp"></span>
+    <select class="inp hide-m" aria-label="Filial">${p=='admin'?'<option>Todas as filiais</option>':''}${D.filiais.map(f=>`<option>${f[0]}</option>`).join('')}</select>
+    <span class="crumb hide-m">${new Date().toLocaleDateString('pt-BR')}</span></header>
+   <div class="page">${pg()}</div></div></div>`;
+}
+function vai(k){S.page=k;S.side=false;render();window.scrollTo(0,0)}
+function kpis(){
   const c=s=>D.entregas.filter(e=>e.sit==s).length;
-  const k=[['Entregas do dia',D.entregas.length,'#1d2330'],['Pendentes',c('Pendente'),'#98a2b3'],['Entregue sem canhoto',c('Entregue sem canhoto'),'#B34700'],
-   ['Canhoto a conferir',c('Canhoto enviado'),'#0072B2'],['Aprovados',c('Aprovado'),'#009E73'],['Ocorrências',c('Ocorrência'),'#D55E00']];
-  return `<div class="kpis">${k.map(x=>`<div class="kpi" style="border-left-color:${x[2]}"><div class="n">${x[1]}</div><div class="t">${x[0]}</div></div>`).join('')}</div>`;
+  return `<div class="kpis">${[['Entregas do dia',D.entregas.length,'#0F172A'],['Pendentes',c('pend'),'var(--st-pend)'],['Sem canhoto',c('sem'),'var(--st-sem)'],['Canhoto a conferir',c('env'),'var(--st-env)'],['Canhoto aprovado',c('ok'),'var(--st-ok)'],['Ocorrências',c('oc'),'var(--st-oc)']]
+   .map(([l,v,c])=>`<div class="kpi"><div class="v">${v}</div><div class="l" style="--c:${c}"><i></i>${l}</div></div>`).join('')}</div>`;
 }
-const motNome=id=>D.motoristas.find(m=>m.id==id);
-function operacao(){
-  return painel()+`<div class="card"><h2>Canhotos e entregas</h2><div class="tablewrap"><table><tr><th>NF</th><th>CT-e</th><th>Destinatário</th><th>Cidade</th><th>Motorista</th><th>Placa</th><th>Situação</th><th>Canhoto</th><th></th></tr>
-  ${D.entregas.map(e=>{const m=motNome(e.mot);return `<tr><td>${e.nf}</td><td>${e.cte}</td><td>${e.dest}</td><td>${e.cid}</td><td>${m.nome}</td><td>${m.placa}</td><td>${tag(e.sit)}${e.oc?`<div class="mut">${e.oc}</div>`:''}</td>
-  <td>${['Canhoto enviado','Aprovado'].includes(e.sit)?'<div class="foto">foto</div>'+geoTxt(e.geo):''}</td>
-  <td>${e.sit=='Canhoto enviado'?`<button class="btn ok" onclick="conf('${e.nf}','Aprovado')">Aprovar</button> <button class="btn sec" onclick="conf('${e.nf}','Pendente')">Recusar</button>`:''}</td></tr>`}).join('')}
-  </table></div></div>
-  ${fotosCargaCard()}
-  <div class="row"><div class="card grow"><h2>Rastreio SSW</h2><p class="mut">Mesma leitura do G-Track: <code>ssw.inf.br/api/trackingdanfe</code> pela chave da NF-e (sem login). Tabela + mapa por município, previsão vencida, retida na fiscalização (cód. 56), armazenagem (cód. 48).</p>
-  <table><tr><th>NF</th><th>Último evento SSW</th><th>Local</th></tr><tr><td>100208</td><td>Saída de unidade</td><td>Recife/PE</td></tr><tr><td>100206</td><td>Ocorrência: cliente fechado</td><td>Ribeirão Preto/SP</td></tr></table></div>
-  <div class="card grow"><h2>Escala da semana</h2><table><tr><th>Motorista</th><th>Seg</th><th>Ter</th><th>Qua</th><th>Qui</th><th>Sex</th></tr>
-  ${D.motoristas.map(m=>`<tr><td>${m.nome}</td>${[0,1,2,3,4].map(d=>`<td class="mut">${d==2&&m.id==2?'<b style="color:var(--warn)">Folga</b>':m.placa}</td>`).join('')}</tr>`).join('')}</table>
-  <p class="mut">Avisa se a escala fere as 11 h de descanso entre jornadas ou o descanso semanal.</p></div></div>
-  ${mural()}`;
+function alertas(){
+  const a=[];
+  D.reprovados.filter(r=>r.sit=='aguard').forEach(r=>a.push(['bad','Veículo aguardando liberação',`${r.placa} · ${r.mot} · ${r.item}`,'frota']));
+  D.entregas.filter(e=>e.geo&&e.geo.ok&&e.geo.dist>LIMITE).forEach(e=>a.push(['bad','Canhoto fora do local de entrega',`NF ${e.nf} · ${e.dest} · ${e.geo.dist} m do destino`,'entregas']));
+  D.entregas.filter(e=>e.geo&&!e.geo.ok).forEach(e=>a.push(['','Canhoto sem localização',`NF ${e.nf} · ${e.dest}`,'entregas']));
+  D.fotos.filter(f=>f.avaria&&f.momento=='Carregamento').forEach(f=>a.push(['','Avaria registrada no carregamento',`${f.placa} · ${f.mot} · ${esc(f.obs)}`,'fotos']));
+  D.jornada.filter(j=>j.alerta&&!j.alerta.startsWith('Veículo')).forEach(j=>a.push(['','Jornada',`${j.mot} · ${j.alerta}`,'jornada']));
+  return a;
 }
-function geoTxt(g){
-  if(!g)return '<div class="mut">📍 -23.50120, -46.87610 · ±20 m · 40 m do destino</div>';
-  if(!g.ok)return `<div style="color:var(--warn);font-size:12px;font-weight:600">⚠ sem localização${g.motivo?': '+g.motivo:''}</div>`;
-  const fora=g.dist>500;
-  return `<div class="mut">📍 <a href="https://www.openstreetmap.org/?mlat=${g.lat}&mlon=${g.lon}#map=17/${g.lat}/${g.lon}" target="_blank">${g.lat}, ${g.lon}</a> · ±${g.prec} m</div>
-   <div style="font-size:12px;${fora?'color:var(--bad);font-weight:600':'color:var(--mut)'}">${fora?'⚠ fora do local: ':''}${g.dist} m do destino${g.sim?'':' (simulado)'}</div>`;
+function oPainel(){
+  const al=alertas(),conf=D.entregas.filter(e=>e.sit=='env');
+  return kpis()+`<div class="grid g2">
+   <div class="pn"><div class="pn-h"><h3>Alertas</h3><span class="sm mut">${al.length}</span></div>${al.length?al.map(x=>`<div class="alrt ${x[0]}">${ic('alert')}<div style="flex:1"><div class="t">${x[1]}</div><div class="sm mut">${x[2]}</div></div><button class="btn btn-g btn-sm" onclick="vai('${x[3]}')">Abrir</button></div>`).join(''):'<div class="pn-b mut">Nenhum alerta.</div>'}</div>
+   <div class="pn"><div class="pn-h"><h3>Canhotos aguardando conferência</h3><span class="sp"></span><button class="btn btn-g btn-sm" onclick="vai('entregas')">Ver todos</button></div>
+    <div class="tw"><table><thead><tr><th>NF</th><th>Destinatário</th><th>Motorista</th><th>Local</th><th></th></tr></thead><tbody>
+    ${conf.map(e=>`<tr><td class="num">${e.nf}</td><td>${esc(e.dest)}</td><td>${mot(e.mot).nome}</td><td>${geoCel(e.geo)}</td><td><button class="btn btn-s btn-sm" onclick="verCanhoto('${e.nf}')">Conferir</button></td></tr>`).join('')||'<tr><td colspan="5" class="mut">Nada a conferir.</td></tr>'}
+    </tbody></table></div></div></div>`;
 }
-D.entregas.find(e=>e.nf=='100207').geo={ok:true,lat:'-8.28330',lon:'-35.97600',prec:25,dist:1850,sim:1};
-FOTOS.push({momento:'carregamento',nf:'carga geral',avaria:true,obs:'2 caixas amassadas no canto do baú',hora:'05:48',geo:{ok:true,lat:'-23.50110',lon:'-46.87600',prec:15},placa:'TST-2B22',mot:'Marcos Exemplo'},
- {momento:'entrega',nf:'100204',avaria:false,obs:'',hora:'09:31',geo:{ok:true,lat:'-23.50150',lon:'-47.45800',prec:20},placa:'TST-2B22',mot:'Marcos Exemplo'});
-function fotosCargaCard(){
-  return `<div class="card"><h2>Fotos da carga (carregamento e entrega)</h2><p class="mut">Prova de como a carga saiu e chegou, para o motorista não arcar com avaria que não foi dele.</p>
-  <div class="tablewrap"><table><tr><th>Hora</th><th>Momento</th><th>NF</th><th>Motorista / placa</th><th>Foto</th><th>Avaria</th><th>Local</th></tr>
-  ${FOTOS.map(f=>`<tr><td>${f.hora}</td><td>${f.momento=='carregamento'?'Carregamento':'Entrega'}</td><td>${f.nf}</td><td>${f.mot}<br><span class="mut">${f.placa}</span></td><td><div class="foto">foto</div></td>
-  <td>${f.avaria?`<span class="tag" style="background:var(--bad)">Avaria</span><div class="mut">${f.obs}</div>`:'<span class="mut">sem avaria</span>'}</td>
-  <td>${f.geo.ok?`<a href="https://www.openstreetmap.org/?mlat=${f.geo.lat}&mlon=${f.geo.lon}#map=17/${f.geo.lat}/${f.geo.lon}" target="_blank">📍 ${f.geo.lat}, ${f.geo.lon}</a>`:'<span style="color:var(--warn)">⚠ sem localização</span>'}</td></tr>`).join('')}
-  </table></div></div>`;
+function geoCel(g){
+  if(!g)return '<span class="mut">—</span>';
+  if(!g.ok)return `<span class="flag">${ic('alert')}Sem localização</span>`;
+  return g.dist>LIMITE?`<span class="flag bad">${ic('pin')}${g.dist.toLocaleString('pt-BR')} m do destino</span>`:`<span class="st" style="--c:var(--st-ok)"><i></i>No local · ${g.dist} m</span>`;
 }
-function conf(nf,s){D.entregas.find(x=>x.nf==nf).sit=s;render()}
-function mural(){
-  return `<div class="card"><h2>Mural de avisos</h2><div class="row"><div class="grow f">
-  <input id="avt" placeholder="Título"><textarea id="avx" rows="3" placeholder="Texto do aviso"></textarea>
-  <select id="avp"><option>Todos</option>${D.filiais.map(f=>`<option>Filial ${f}</option>`).join('')}${D.motoristas.map(m=>`<option>${m.nome}</option>`).join('')}</select>
-  <label><input type="checkbox" id="avi" style="width:auto"> Importante (fica no topo até o motorista confirmar)</label><br><br>
-  <button class="btn" onclick="novoAviso()">Publicar aviso</button></div>
-  <div class="grow">${D.avisos.map(a=>`<div class="aviso"><b>${a.t}</b>${a.imp?' · importante':''}<br><span class="mut">Lido por ${a.lidos.length} de ${D.motoristas.length}: ${D.motoristas.filter(m=>!a.lidos.includes(m.id)).map(m=>m.nome).join(', ')||'todos leram'} ${D.motoristas.some(m=>!a.lidos.includes(m.id))?'ainda não leu':''}</span></div>`).join('')}</div></div></div>`;
+function oEntregas(){
+  const q=S.q.toLowerCase();
+  const lst=D.entregas.filter(e=>(!S.fsit||e.sit==S.fsit)&&(!S.fmot||e.mot==S.fmot)&&(!q||(e.nf+e.cte+e.dest+e.cid).toLowerCase().includes(q)));
+  return kpis()+`<div class="pn"><div class="toolbar">
+    <div class="srch">${ic('search')}<input class="inp" placeholder="Buscar NF, CT-e, destinatário" value="${esc(S.q)}" oninput="S.q=this.value;redesenha()"></div>
+    <select class="inp" onchange="S.fsit=this.value;render()"><option value="">Todas as situações</option>${Object.entries(SIT).map(([k,v])=>`<option value="${k}" ${S.fsit==k?'selected':''}>${v[0]}</option>`).join('')}</select>
+    <select class="inp" onchange="S.fmot=this.value;render()"><option value="">Todos os motoristas</option>${D.motoristas.map(m=>`<option value="${m.id}" ${S.fmot==m.id?'selected':''}>${m.nome}</option>`).join('')}</select>
+    <span class="sp"></span><button class="btn btn-s" onclick="aviso('Exportar','Gera planilha (CSV) e um arquivo ZIP com os canhotos do período filtrado.')">${ic('down')}Exportar</button></div>
+   <div class="tw" id="tbEnt"><table><thead><tr><th>NF</th><th>CT-e</th><th>Destinatário</th><th>Cidade</th><th>Motorista</th><th>Veículo</th><th>Situação</th><th>Canhoto</th><th>Localização</th><th></th></tr></thead><tbody>
+   ${lst.map(e=>{const m=mot(e.mot);return `<tr><td class="num">${e.nf}</td><td class="num">${e.cte}</td><td>${esc(e.dest)}</td><td>${e.cid}</td><td>${m.nome}</td><td class="num">${m.placa}</td>
+    <td>${st(e.sit)}${e.oc?`<div class="sm mut">${esc(e.oc)}</div>`:''}</td>
+    <td>${['env','ok'].includes(e.sit)?`<span class="thumb" onclick="verCanhoto('${e.nf}')" title="Ver canhoto">${ic('camera')}</span>`:'<span class="mut">—</span>'}</td>
+    <td>${geoCel(e.geo)}</td>
+    <td>${e.sit=='env'?`<button class="btn btn-s btn-sm" onclick="verCanhoto('${e.nf}')">Conferir</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="10" class="mut">Nenhuma entrega com esses filtros.</td></tr>'}
+   </tbody></table></div></div>`;
 }
-function novoAviso(){const t=$('avt').value.trim();if(!t)return;D.avisos.unshift({t,txt:$('avx').value,imp:$('avi').checked,lidos:[]});render()}
+let _t;function redesenha(){clearTimeout(_t);_t=setTimeout(()=>{const pos=document.activeElement.selectionStart;render();const i=document.querySelector('.srch input');if(i){i.focus();i.setSelectionRange(pos,pos)}},200)}
+function verCanhoto(nf){
+  const e=D.entregas.find(x=>x.nf==nf),m=mot(e.mot),g=e.geo||{};
+  modal({wide:1,titulo:`Canhoto · NF ${nf}`,corpo:`<div class="grid g2" style="gap:16px;grid-template-columns:1.2fr 1fr">
+    <div class="photo">${ic('camera')}<span class="sm">Foto do canhoto (exemplo)</span></div>
+    <dl class="kv" style="align-content:start"><dt>Destinatário</dt><dd>${esc(e.dest)}</dd><dt>Cidade</dt><dd>${e.cid}</dd><dt>Motorista</dt><dd>${m.nome}</dd><dt>Veículo</dt><dd>${m.placa}</dd>
+     <dt>Enviado</dt><dd>${e.hora||'—'}</dd><dt>Local</dt><dd>${g.ok?`<a href="${osm(g)}" target="_blank" rel="noopener">${g.lat}, ${g.lon}</a><div class="sm mut" style="font-weight:400">precisão ±${g.prec} m</div>`:'Sem localização'}</dd>
+     <dt>Distância</dt><dd>${g.ok?geoCel(g):'—'}</dd></dl></div>`,
+    botoes:e.sit=='env'?[['Recusar','btn-d',()=>modal({titulo:'Recusar canhoto',corpo:`<label class="lb">Motivo (o motorista recebe o pedido de nova foto)</label><select id="msel" class="inp"><option>Foto ilegível</option><option>Sem assinatura</option><option>Sem data</option><option>Documento errado</option></select>`,botoes:[['Cancelar','btn-s',null],['Recusar','btn-d',()=>{e.sit='sem';render()}]]})],['Aprovar','btn-p',()=>{e.sit='ok';render()}]]:[['Fechar','btn-s',null]]});
+}
+function oFotos(){
+  return `<div class="pn"><div class="pn-h"><h3>Registros de carregamento e entrega</h3><span class="sp"></span><span class="sm mut">Comprovação do estado da carga para análise de avarias</span></div>
+   <div class="tw"><table><thead><tr><th>Hora</th><th>Etapa</th><th>NF</th><th>Motorista</th><th>Veículo</th><th>Foto</th><th>Condição</th><th>Localização</th></tr></thead><tbody>
+   ${D.fotos.map(f=>`<tr><td class="num">${f.hora}</td><td>${f.momento}</td><td class="num">${f.nf}</td><td>${f.mot}</td><td class="num">${f.placa}</td><td><span class="thumb">${ic('camera')}</span></td>
+    <td>${f.avaria?`<span class="flag bad">${ic('alert')}Avaria</span><div class="sm mut">${esc(f.obs)}</div>`:'<span class="st" style="--c:var(--st-ok)"><i></i>Sem avaria</span>'}</td>
+    <td>${f.geo.ok?`<a href="${osm(f.geo)}" target="_blank" rel="noopener">${f.geo.lat}, ${f.geo.lon}</a>`:`<span class="flag">${ic('alert')}Sem localização</span>`}</td></tr>`).join('')}
+   </tbody></table></div></div>`;
+}
+function oRastreio(){
+  const ev=[['100208','55008','Empório Teta','Saída de unidade','Recife/PE','07/12 07:40','tr'],['100206','55006','Loja Zeta','Ocorrência: estabelecimento fechado','Ribeirão Preto/SP','07/12 10:12','oc'],['100204','55004','Mercado Delta','Mercadoria entregue','Sorocaba/SP','07/12 08:47','ok']];
+  return `<div class="pn" style="margin-bottom:16px"><div class="pn-b row"><div style="flex:1;min-width:260px"><b>Integração SSW</b><div class="sm mut">Consulta pública por chave da NF-e (mesma leitura usada no G-Track). Gravação de ocorrências no SSW depende de acesso à API da APK.</div></div><span class="st" style="--c:var(--st-ok)"><i></i>Última leitura 07:30</span></div></div>
+   <div class="pn"><div class="tw"><table><thead><tr><th>NF</th><th>CT-e</th><th>Destinatário</th><th>Último evento</th><th>Local</th><th>Data</th><th>Situação</th></tr></thead><tbody>
+   ${ev.map(r=>`<tr><td class="num">${r[0]}</td><td class="num">${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td class="num">${r[5]}</td><td>${st(r[6])}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+function oEscala(){
+  const dias=['Seg 08','Ter 09','Qua 10','Qui 11','Sex 12','Sáb 13'];
+  return `<div class="pn"><div class="pn-h"><h3>Semana de 08/12 a 13/12</h3><span class="sp"></span><button class="btn btn-s btn-sm">${ic('plus')}Atribuir</button></div><div class="tw"><table><thead><tr><th>Motorista</th>${dias.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>
+   ${D.motoristas.map(m=>`<tr><td><b style="font-weight:600">${m.nome}</b><div class="sm mut">${m.filial}</div></td>${dias.map((d,i)=>`<td>${(i==2&&m.id==2)?'<span class="mut">Folga</span>':i==5&&m.id!=1?'<span class="mut">—</span>':`<div class="num">${m.placa}</div><div class="sm mut">${m.rota.split('→')[1].trim()}</div>`}</td>`).join('')}</tr>`).join('')}
+   </tbody></table></div><div class="alrt">${ic('alert')}<div class="sm"><b>Verificação de descanso:</b> Carlos Teste encerra sexta às 19h e está escalado sábado às 05h, com 10 h de intervalo (mínimo 11 h).</div></div></div>`;
+}
+function oMural(){
+  return `<div class="grid" style="grid-template-columns:minmax(280px,380px) 1fr;align-items:start" id="mur">
+   <div class="pn"><div class="pn-h"><h3>Novo aviso</h3></div><div class="pn-b">
+    <div class="fld"><label class="lb">Título</label><input id="avt" class="inp"></div>
+    <div class="fld"><label class="lb">Mensagem</label><textarea id="avx" class="inp" rows="4"></textarea></div>
+    <div class="fld"><label class="lb">Destinatários</label><select id="avp" class="inp"><option>Todos os motoristas</option>${D.filiais.map(f=>`<option>Filial ${f[0]}</option>`).join('')}${D.motoristas.map(m=>`<option>${m.nome}</option>`).join('')}</select></div>
+    <label class="row" style="gap:8px;margin-bottom:14px;cursor:pointer"><input type="checkbox" id="avi"> <span>Importante: exige confirmação de leitura</span></label>
+    <button class="btn btn-p" onclick="novoAviso()">Publicar</button></div></div>
+   <div class="pn"><div class="pn-h"><h3>Publicados</h3></div><div class="tw"><table><thead><tr><th>Aviso</th><th>Data</th><th>Leitura</th></tr></thead><tbody>
+   ${D.avisos.map(a=>{const nl=D.motoristas.filter(m=>!a.lidos.includes(m.id));return `<tr><td><div style="font-weight:600">${esc(a.t)}${a.imp?' <span class="flag">· Importante</span>':''}</div><div class="sm mut">${esc(a.txt)}</div></td><td class="num">${a.data}</td>
+    <td><b style="font-weight:600">${a.lidos.length}/${D.motoristas.length}</b>${nl.length?`<div class="sm mut">Pendente: ${nl.map(m=>m.nome).join(', ')}</div>`:''}</td></tr>`}).join('')}</tbody></table></div></div></div>
+   <style>@media(max-width:820px){#mur{grid-template-columns:1fr!important}}</style>`;
+}
+function novoAviso(){const t=$('avt').value.trim();if(!t){aviso('Título obrigatório','Informe o título do aviso.');return}D.avisos.unshift({t,txt:$('avx').value,imp:$('avi').checked,data:new Date().toLocaleDateString('pt-BR').slice(0,5),lidos:[]});render()}
+function gJornada(){
+  return `<div class="pn"><div class="tw"><table><thead><tr><th>Motorista</th><th>Início</th><th>Direção</th><th>Pausas</th><th>Espera</th><th>Jornada</th><th>Alerta</th></tr></thead><tbody>
+   ${D.jornada.map(j=>`<tr><td>${j.mot}</td><td class="num">${j.ini}</td><td class="num">${j.dir}</td><td class="num">${j.pausa}</td><td class="num">${j.esp}</td><td class="num"><b style="font-weight:600">${j.total}</b></td>
+    <td>${j.alerta?`<span class="flag">${ic('alert')}${j.alerta}</span>`:'<span class="st" style="--c:var(--st-ok)"><i></i>Dentro dos limites</span>'}</td></tr>`).join('')}
+   </tbody></table></div></div><p class="sm mut">Controle auxiliar de jornada (diário de bordo). Não substitui o ponto eletrônico oficial. Limites definidos pelo RH/jurídico da APK.</p>`;
+}
+function gFrota(){
+  return `<div class="grid g2"><div class="pn"><div class="pn-h"><h3>Aguardando liberação</h3></div><div class="tw"><table><thead><tr><th>Veículo</th><th>Motorista</th><th>Item crítico</th><th>Hora</th><th></th></tr></thead><tbody>
+   ${D.reprovados.map((r,i)=>`<tr><td class="num">${r.placa}</td><td>${r.mot}</td><td>${esc(r.item)}</td><td class="num">${r.hora}</td>
+    <td>${r.sit=='aguard'?`<div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn btn-s btn-sm" onclick="libera(${i})">Liberar</button><button class="btn btn-d btn-sm" onclick="D.reprovados[${i}].sit='bloq';render()">Bloquear</button></div>`:r.sit=='lib'?'<span class="st" style="--c:var(--st-ok)"><i></i>Liberado</span>':'<span class="st" style="--c:var(--st-oc)"><i></i>Bloqueado</span>'}</td></tr>`).join('')||'<tr><td colspan="5" class="mut">Nenhum veículo pendente.</td></tr>'}
+   </tbody></table></div></div>
+   <div class="pn"><div class="pn-h"><h3>Itens com mais não conformidades · 30 dias</h3></div><div class="tw"><table><thead><tr><th>Item</th><th>Ocorrências</th><th>Veículos</th></tr></thead><tbody>
+    <tr><td>Iluminação · Luz de freio</td><td class="num">7</td><td class="num">3</td></tr><tr><td>Pneus · Sulco e desgaste</td><td class="num">5</td><td class="num">2</td></tr><tr><td>Equipamentos · Extintor (validade)</td><td class="num">2</td><td class="num">2</td></tr></tbody></table></div></div></div>`;
+}
+function libera(i){modal({titulo:'Liberar veículo',corpo:`<label class="lb">Justificativa (fica registrada no histórico do veículo)</label><textarea id="mval" class="inp" rows="3"></textarea>`,botoes:[['Cancelar','btn-s',null],['Liberar','btn-p',v=>{if(!v||!v.trim()){aviso('Justificativa obrigatória','Informe o motivo da liberação.');return}D.reprovados[i].sit='lib';render()}]]})}
+function aCad(){
+  const t=[['usuarios','Usuários'],['motoristas','Motoristas'],['veiculos','Veículos'],['checklist','Itens do checklist'],['filiais','Filiais']];
+  let b='';
+  if(S.sub=='usuarios')b=`<table><thead><tr><th>Nome</th><th>Perfil</th><th>Login</th><th>Filial</th><th>Acesso</th></tr></thead><tbody>
+    <tr><td>Administrador</td><td>Administrador</td><td>admin@apk.exemplo</td><td>Todas</td><td><span class="st" style="--c:var(--st-ok)"><i></i>Ativo · verificação em 2 etapas</span></td></tr>
+    <tr><td>Ana Operação</td><td>Operação</td><td>operacao.barueri@apk.exemplo</td><td>Barueri-SP</td><td><span class="st" style="--c:var(--st-ok)"><i></i>Ativo</span></td></tr>
+    <tr><td>Rui Gestor</td><td>Gestor de filial</td><td>gestor.barueri@apk.exemplo</td><td>Barueri-SP</td><td><span class="st" style="--c:var(--st-ok)"><i></i>Ativo</span></td></tr></tbody></table>`;
+  if(S.sub=='motoristas')b=`<table><thead><tr><th>Nome</th><th>Login (CPF)</th><th>CNH</th><th>Filial</th><th>Acesso</th><th></th></tr></thead><tbody>
+    ${D.motoristas.map(m=>`<tr><td>${m.nome}</td><td class="num">${m.login}</td><td>E · val. 03/2029</td><td>${m.filial}</td><td><span class="st" style="--c:var(--st-ok)"><i></i>Ativo</span></td>
+    <td><div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn btn-s btn-sm" onclick="aviso('Redefinir senha','Gera uma senha provisória. O motorista cria a senha definitiva no próximo acesso.')">Redefinir senha</button><button class="btn btn-g btn-sm" onclick="aviso('Bloquear acesso','O acesso é bloqueado e o histórico de jornada é mantido.')">Bloquear</button></div></td></tr>`).join('')}</tbody></table>`;
+  if(S.sub=='veiculos')b=`<table><thead><tr><th>Placa</th><th>Tipo</th><th>Filial</th><th>Situação</th></tr></thead><tbody>${D.motoristas.map(m=>`<tr><td class="num">${m.placa}</td><td>${m.veic}</td><td>${m.filial}</td><td>${D.reprovados.some(r=>r.placa==m.placa&&r.sit=='aguard')?'<span class="st" style="--c:var(--st-sem)"><i></i>Aguardando liberação</span>':'<span class="st" style="--c:var(--st-ok)"><i></i>Liberado</span>'}</td></tr>`).join('')}</tbody></table>`;
+  if(S.sub=='checklist')b=`<table><thead><tr><th>Grupo</th><th>Itens</th><th>Problema neste grupo</th></tr></thead><tbody>${D.checklist.map(([g,it,c])=>`<tr><td>${g}</td><td class="sm">${it.join(' · ')}</td><td>${c?'Bloqueia a saída até liberação':'Notifica a manutenção'}</td></tr>`).join('')}</tbody></table>`;
+  if(S.sub=='filiais')b=`<table><thead><tr><th>Unidade</th><th>CNPJ</th><th>Tipo</th></tr></thead><tbody>${D.filiais.map(f=>`<tr><td>${f[0]}</td><td class="num">${f[1]}</td><td>${f[2]}</td></tr>`).join('')}</tbody></table>`;
+  return `<div class="subtabs">${t.map(([k,n])=>`<button class="${S.sub==k?'on':''}" onclick="S.sub='${k}';render()">${n}</button>`).join('')}<span class="sp"></span>
+   <button class="btn btn-p btn-sm" style="align-self:center" onclick="aviso('Novo cadastro','Formulário de cadastro (protótipo).')">${ic('plus')}Novo</button></div><div class="pn"><div class="tw">${b}</div></div>`;
+}
+function aParam(){
+  const p=[['Jornada diária','8 h'],['Horas extras (máximo)','2 h · até 4 h por convenção coletiva'],['Direção contínua','5h30, seguida de 30 min de descanso'],['Intervalo para refeição','1 h'],['Descanso entre jornadas','11 h'],['Descanso semanal','35 h'],['Distância máxima do canhoto ao destino','500 m'],['Prazo para envio do canhoto','2 dias']];
+  return `<div class="pn"><div class="pn-h"><h3>Regras de jornada e entrega</h3><span class="sp"></span><button class="btn btn-s btn-sm" onclick="aviso('Editar parâmetros','Alterações ficam registradas na auditoria.')">Editar</button></div><div class="tw"><table><tbody>
+   ${p.map(x=>`<tr><td style="width:45%">${x[0]}</td><td><b style="font-weight:600">${x[1]}</b></td></tr>`).join('')}</tbody></table></div>
+   <div class="alrt">${ic('shield')}<div class="sm">Valores de referência da Lei 13.103/2015, sujeitos à validação do RH/jurídico da APK (STF, ADI 5322).</div></div></div>`;
+}
 
-// ---------- gestor ----------
-function gestor(){
-  return painel()+`<div class="row"><div class="card grow"><h2>Checklist: veículos aguardando liberação</h2>
-  ${D.reprovados.length?`<table><tr><th>Placa</th><th>Motorista</th><th>Item crítico</th><th>Hora</th><th></th></tr>${D.reprovados.map((r,i)=>`<tr><td>${r.placa}</td><td>${r.mot}</td><td>${r.item}</td><td>${r.hora}</td>
-  <td>${r.sit=='Aguardando liberação'?`<button class="btn ok" onclick="lib(${i},'Liberado')">Liberar</button> <button class="btn bad" onclick="lib(${i},'Bloqueado')">Bloquear</button>`:r.sit}</td></tr>`).join('')}</table>`:'<p class="mut">Nenhum.</p>'}
-  <p class="mut">Liberar pede justificativa; fica no histórico do caminhão.</p></div>
-  <div class="card grow"><h2>Itens que mais falham (30 dias)</h2><table><tr><th>Item</th><th>Vezes</th></tr><tr><td>Luzes: luz de freio</td><td>7</td></tr><tr><td>Pneus: sulco / desgaste</td><td>5</td></tr><tr><td>Segurança: extintor vencido</td><td>2</td></tr></table></div></div>
-  <div class="card"><h2>Jornada agora</h2><div class="tablewrap"><table><tr><th>Motorista</th><th>Início</th><th>Direção</th><th>Pausa</th><th>Espera</th><th>Jornada</th><th>Alerta (Lei 13.103)</th></tr>
-  ${D.jornada.map(j=>`<tr><td>${j.mot}</td><td>${j.ini}</td><td>${j.dir}</td><td>${j.pausa}</td><td>${j.esp}</td><td>${j.total}</td><td>${j.alerta?`<span style="color:var(--warn);font-weight:600">⚠ ${j.alerta}</span>`:'<span class="mut">ok</span>'}</td></tr>`).join('')}
-  </table></div><p class="mut">Controle de jornada auxiliar (diário de bordo), não é ponto eletrônico oficial. Parâmetros definidos pelo RH/jurídico da APK.</p></div>`;
-}
-function lib(i,s){const j=s=='Liberado'?prompt('Justificativa da liberação:'):'ok';if(j){D.reprovados[i].sit=s;render()}}
-
-// ---------- admin ----------
-function admin(){
-  return `<div class="row"><div class="card grow"><h2>Usuários</h2><table><tr><th>Nome</th><th>Perfil</th><th>Login</th><th>Filial</th><th></th></tr>
-  <tr><td>Administrador APK</td><td>Administrador</td><td>admin@apk.exemplo (2º fator)</td><td>Todas</td><td></td></tr>
-  <tr><td>Operação Barueri</td><td>Operação</td><td>operacao@apk.exemplo</td><td>Barueri</td><td></td></tr>
-  <tr><td>Gestor Barueri</td><td>Gestor</td><td>gestor@apk.exemplo</td><td>Barueri</td><td></td></tr>
-  ${D.motoristas.map(m=>`<tr><td>${m.nome}</td><td>Motorista</td><td>${m.login}</td><td>${m.filial}</td><td><button class="btn sec" onclick="alert('Gera senha provisória; o motorista troca no 1º acesso.')">Resetar senha</button> <button class="btn sec" onclick="alert('Bloqueia o acesso. O histórico de jornada fica guardado.')">Bloquear</button></td></tr>`).join('')}
-  </table><br><button class="btn" onclick="alert('Cadastro: nome, CPF, CNH (nº, categoria, validade), filial, telefone.')">+ Novo motorista</button></div></div>
-  <div class="row"><div class="card grow"><h2>Itens do checklist</h2>${D.checklist.map(([g,it,c])=>`<div class="item"><span><b>${g}</b> · ${it.length} itens</span><span class="mut">${c?'trava a saída':'só avisa'}</span></div>`).join('')}</div>
-  <div class="card grow"><h2>Parâmetros da jornada</h2><table>
-  <tr><td>Jornada normal</td><td>8 h</td></tr><tr><td>Horas extras máx.</td><td>2 h (até 4 h por convenção)</td></tr>
-  <tr><td>Direção contínua máx.</td><td>5h30 → 30 min de descanso</td></tr><tr><td>Refeição</td><td>1 h</td></tr>
-  <tr><td>Descanso entre jornadas</td><td>11 h</td></tr><tr><td>Descanso semanal</td><td>35 h</td></tr></table>
-  <p class="mut">A validar com o RH/jurídico da APK (STF, ADI 5322).</p></div>
-  <div class="card grow"><h2>Filiais</h2>${['Barueri-SP · 01.502.510/0001-20','Jundiaí-SP · 0003-91','SP Pq. Novo Mundo · 0035-79','Recife-PE · 0033-07','Vitória-ES · 0036-50'].map(f=>`<div class="item">${f}</div>`).join('')}</div></div>`;
-}
-
-// ---------- render ----------
+/* ================= render ================= */
 function render(){
-  tabs();const p=S.perfil;let h;
-  if(!S.logado[p])h=login(p);
-  else h=p=='motorista'?motorista():p=='operacao'?operacao():p=='gestor'?gestor():admin();
-  $('app').innerHTML=h;
-  $('app').className=(p=='motorista'&&S.logado[p])?'mot':'';
+  seg();const p=S.perfil;
+  $('app').innerHTML=!S.logado[p]?login(p):p=='motorista'?appMot():escritorio();
 }
 render();
 </script>
