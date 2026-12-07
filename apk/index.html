@@ -707,8 +707,11 @@ function tratarCodigo(txt){
     return LEITOR.ctx=='op'?resultadoOp(k):resultadoMot(k)}
   return resultadoVolume(txt);
 }
-function cabChave(k){return `<div class="res"><div class="row" style="gap:8px"><b>${k.modelo} ${k.num}</b><span class="sm mut">Série ${k.serie} · emitida ${k.aamm} · UF ${k.uf}</span></div>
-  <div class="sm mut chv" style="margin-top:4px">${fmtChave(k.chave)}</div></div>`}
+const UFS={11:'RO',12:'AC',13:'AM',14:'RR',15:'PA',16:'AP',17:'TO',21:'MA',22:'PI',23:'CE',24:'RN',25:'PB',26:'PE',27:'AL',28:'SE',29:'BA',31:'MG',32:'ES',33:'RJ',35:'SP',41:'PR',42:'SC',43:'RS',50:'MS',51:'MT',52:'GO',53:'DF'};
+const fmtCnpj=c=>c.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5');
+function cabChave(k){return `<div class="res"><div class="row" style="gap:8px"><b>${k.modelo} ${k.num}</b><span class="sm mut">Série ${k.serie}</span></div>
+  <dl class="kv sm" style="margin-top:8px;gap:4px 14px"><dt>Emitente (CNPJ)</dt><dd>${fmtCnpj(k.cnpj)}</dd><dt>UF de emissão</dt><dd>${UFS[+k.uf]||k.uf}</dd><dt>Emissão</dt><dd>${k.aamm}</dd><dt>Dígito verificador</dt><dd>conferido</dd></dl>
+  <div class="sm mut chv" style="margin-top:6px">${fmtChave(k.chave)}</div></div>`}
 function achaEntrega(k){return D.entregas.find(e=>e.chave==k.chave)||D.entregas.find(e=>(k.modelo=='NF-e'?e.nf:e.cte)==k.num)}
 function resultadoMot(k){
   const e=achaEntrega(k);
