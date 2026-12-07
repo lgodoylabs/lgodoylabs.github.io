@@ -411,24 +411,37 @@ function mEntregas(){
        <button class="btn btn-s" onclick="ocorr('${e.nf}')">Ocorrência</button></div>`:e.geo?`<div class="note" style="margin-top:10px">${ic('pin')}Canhoto enviado às ${e.hora} · ±${e.geo.prec} m</div>`:''}
      <label class="lnk">${ic('box')}Fotos da carga${n?` (${n})`:''}<input type="file" accept="image/*" capture="environment" hidden onchange="fotoCarga('Entrega','${e.nf}')"></label>
    </div></div>`}).join('')}</div>
-   <p class="note" style="margin-top:14px">${ic('pin')}A localização é registrada em cada foto. Sem internet, as fotos ficam no aparelho e são enviadas depois.</p>`;
+   <p class="note" style="margin-top:14px">${ic('pin')}Cada foto só é salva com a localização exata do GPS (precisão de até ${PREC_MAX} m). Sem internet, as fotos ficam no aparelho e são enviadas depois.</p>`;
 }
+/* Localização exata: GPS de alta precisão, sem posição guardada (maximumAge 0), acompanhando as leituras até a precisão
+   chegar a PREC_MAX metros. Sem isso o registro NÃO é salvo: o motorista tenta de novo (área aberta, GPS ligado). */
+const PREC_MAX=30, GPS_ESPERA=30000;
 function pegaGeo(cb){
-  if(!navigator.geolocation){cb({ok:0});return}
-  navigator.geolocation.getCurrentPosition(
-    p=>cb({ok:1,lat:p.coords.latitude.toFixed(5),lon:p.coords.longitude.toFixed(5),prec:Math.round(p.coords.accuracy),dist:Math.round(Math.random()*300)}),
-    ()=>modal({titulo:'Localização indisponível',corpo:`<p style="margin-top:0">Ative o GPS do aparelho. Se não for possível, informe o motivo:</p><input id="mval" class="inp" placeholder="Ex.: subsolo, garagem">`,
-      botoes:[['Enviar sem localização','btn-p',v=>cb({ok:0,motivo:v||''})]]}),
-    {enableHighAccuracy:true,timeout:10000});
+  if(!navigator.geolocation){modal({titulo:'GPS indisponível',corpo:'<p style="margin-top:0">Este aparelho não informa a localização. O registro precisa da localização exata.</p>',botoes:[['Fechar','btn-s',null]]});return}
+  let melhor=null,fim=false,wid=null,tmr=null;
+  const encerra=()=>{fim=true;if(wid!==null)navigator.geolocation.clearWatch(wid);clearTimeout(tmr)};
+  modal({titulo:'Obtendo localização exata',corpo:`<p style="margin-top:0">Mantenha o aparelho parado, de preferência em área aberta.</p>
+    <div class="row sm"><span class="mut">Precisão atual</span><span class="sp"></span><b id="gpsPrec">aguardando sinal…</b></div><div class="meter"><span id="gpsBar" style="width:5%"></span></div>
+    <p class="sm mut" style="margin:6px 0 0">Exigido: até ${PREC_MAX} m.</p>`,botoes:[['Cancelar','btn-s',()=>encerra()]]});
+  const ok=p=>{encerra();fecha();cb({ok:1,lat:p.coords.latitude.toFixed(6),lon:p.coords.longitude.toFixed(6),prec:Math.round(p.coords.accuracy),hgps:new Date(p.timestamp).toLocaleTimeString('pt-BR'),dist:Math.round(Math.random()*300)})};
+  const falha=msg=>{encerra();modal({titulo:'Localização não confirmada',corpo:`<p style="margin-top:0">${msg}</p><p class="sm mut" style="margin:0">O registro só é salvo com a localização exata. A foto continua guardada no aparelho até você tentar de novo.</p>`,
+    botoes:[['Cancelar','btn-s',null],['Tentar de novo','btn-p',()=>pegaGeo(cb)]]})};
+  wid=navigator.geolocation.watchPosition(p=>{if(fim)return;const a=Math.round(p.coords.accuracy);
+      if(!melhor||a<melhor.coords.accuracy)melhor=p;
+      const el=$('gpsPrec'),bar=$('gpsBar');if(el){el.textContent=`± ${a} m`;bar.style.width=Math.max(5,Math.min(100,PREC_MAX/a*100))+'%';bar.style.background=a<=PREC_MAX?'var(--st-ok)':'#0072B2'}
+      if(a<=PREC_MAX)ok(p)},
+    e=>{if(fim)return;falha(e.code==1?'A permissão de localização está bloqueada. Libere a localização para o APK Track nas configurações do navegador.':'O GPS do aparelho não respondeu. Verifique se a localização está ligada.')},
+    {enableHighAccuracy:true,maximumAge:0,timeout:GPS_ESPERA});
+  tmr=setTimeout(()=>{if(!fim)falha(melhor?`A melhor precisão obtida foi de ± ${Math.round(melhor.coords.accuracy)} m (o exigido é até ${PREC_MAX} m). Vá para uma área aberta, longe de cobertura metálica, e tente de novo.`:'Nenhum sinal de GPS em 30 segundos. Vá para uma área aberta e tente de novo.')},GPS_ESPERA);
 }
 function entregue(nf){
   const e=D.entregas.find(x=>x.nf==nf);
   pegaGeo(g=>{e.sit='env';e.geo=g;e.hora=hora();render();
-    aviso('Entrega registrada',g.ok?`Canhoto da NF ${nf} salvo com localização (precisão de ${g.prec} m).`:`Canhoto da NF ${nf} salvo sem localização. A operação vai conferir.`)});
+    aviso('Entrega registrada',`Canhoto da NF ${nf} salvo com localização exata (± ${g.prec} m).`)});
 }
 function fotoCarga(momento,nf){
   const salva=(avaria,obs)=>pegaGeo(g=>{D.fotos.unshift({momento,nf:nf||'—',avaria,obs,hora:hora(),geo:g,mot:eu().nome,placa:eu().placa});render();
-    aviso('Foto registrada',`Foto do ${momento.toLowerCase()} salva${g.ok?' com localização':' sem localização'}.`+(avaria&&momento=='Carregamento'?' A operação da filial foi notificada antes da saída.':''))});
+    aviso('Foto registrada',`Foto ${momento=='Cadastro da nota'?'da mercadoria':'do '+momento.toLowerCase()}${nf?' da NF '+nf:''} salva com localização exata (± ${g.prec} m).`+(avaria&&momento!='Entrega'?' A operação da filial foi notificada antes da saída.':''))});
   modal({titulo:'Condição da carga',corpo:`<p style="margin-top:0">A carga fotografada está em boas condições?</p>`,
     botoes:[['Há avaria','btn-d',()=>modal({titulo:'Descreva a avaria',corpo:`<textarea id="mval" class="inp" rows="3" placeholder="Volumes afetados e tipo de dano"></textarea>`,botoes:[['Salvar','btn-p',v=>salva(true,v||'')]]})],
             ['Sem avaria','btn-p',()=>salva(false,'')]]});
@@ -436,7 +449,7 @@ function fotoCarga(momento,nf){
 function ocorr(nf){
   modal({titulo:`Ocorrência · NF ${nf}`,corpo:`<div class="fld"><label class="lb">Motivo</label><select id="msel" class="inp"><option>Estabelecimento fechado</option><option>Recusa do destinatário</option><option>Endereço não localizado</option><option>Mercadoria avariada</option><option>Falta de volumes</option><option>Outro</option></select></div>
     <div class="fld"><label class="lb">Observação</label><textarea id="mval" class="inp" rows="2"></textarea></div><label class="btn btn-s">${ic('camera')}Anexar foto<input type="file" accept="image/*" capture="environment" hidden></label>`,
-    botoes:[['Cancelar','btn-s',null],['Registrar','btn-p',(v,s)=>{const e=D.entregas.find(x=>x.nf==nf);e.sit='oc';e.oc=s;render()}]]});
+    botoes:[['Cancelar','btn-s',null],['Registrar','btn-p',(v,s)=>pegaGeo(g=>{const e=D.entregas.find(x=>x.nf==nf);e.sit='oc';e.oc=s;e.geoOc=g;render();aviso('Ocorrência registrada',`NF ${nf}: ${esc(s)}, com localização exata (± ${g.prec} m).`)})]]});
 }
 function mAvisos(){
   return `<h2 style="margin-bottom:14px">Avisos</h2><div class="cols c2">${D.avisos.map(a=>`<div class="pn"><div class="pn-b">
@@ -530,7 +543,7 @@ function oFotos(){
    <div class="tw"><table><thead><tr><th>Hora</th><th>Etapa</th><th>NF</th><th>Motorista</th><th>Veículo</th><th>Foto</th><th>Condição</th><th>Localização</th></tr></thead><tbody>
    ${D.fotos.map(f=>`<tr><td class="num">${f.hora}</td><td>${f.momento}</td><td class="num">${f.nf}</td><td>${f.mot}</td><td class="num">${f.placa}</td><td><span class="thumb">${ic('camera')}</span></td>
     <td>${f.avaria?`<span class="flag bad">${ic('alert')}Avaria</span><div class="sm mut">${esc(f.obs)}</div>`:'<span class="st" style="--c:var(--st-ok)"><i></i>Sem avaria</span>'}</td>
-    <td>${f.geo.ok?`<a href="${osm(f.geo)}" target="_blank" rel="noopener">${f.geo.lat}, ${f.geo.lon}</a>`:`<span class="flag">${ic('alert')}Sem localização</span>`}</td></tr>`).join('')}
+    <td>${f.geo.ok?`<a href="${osm(f.geo)}" target="_blank" rel="noopener">${f.geo.lat}, ${f.geo.lon}</a><div class="sm mut">± ${f.geo.prec} m</div>`:`<span class="flag">${ic('alert')}Sem localização</span>`}</td></tr>`).join('')}
    </tbody></table></div></div>`;
 }
 function oRastreio(){
@@ -700,12 +713,19 @@ function achaEntrega(k){return D.entregas.find(e=>e.chave==k.chave)||D.entregas.
 function resultadoMot(k){
   const e=achaEntrega(k);
   if(!e){modal({titulo:'Nota fora da sua rota',corpo:cabChave(k)+`<p>Esta nota não está nas suas entregas de hoje. Ao adicionar, os dados do destinatário são buscados no SSW pela chave e a operação é avisada.</p>`,
-    botoes:[['Cancelar','btn-s',null],['Adicionar à minha rota','btn-p',()=>{D.entregas.push({nf:k.modelo=='NF-e'?k.num:'—',cte:k.modelo=='CT-e'?k.num:'—',chave:k.chave,dest:'Destinatário (consulta SSW)',cid:'—',mot:1,sit:'pend'});S.tab='entregas';render();aviso('Nota adicionada',`${k.modelo} ${k.num} incluída nas suas entregas de hoje.`)}]]});return}
+    botoes:[['Cancelar','btn-s',null],['Adicionar à minha rota','btn-p',()=>{const n=k.modelo=='NF-e'?k.num:'—';D.entregas.push({nf:n,cte:k.modelo=='CT-e'?k.num:'—',chave:k.chave,dest:'Destinatário (consulta SSW)',cid:'—',mot:1,sit:'pend'});S.tab='entregas';render();pedeFotoMercadoria(n,`${k.modelo} ${k.num} incluída nas suas entregas de hoje.`)}]]});return}
   if(e.mot!=1){const m=mot(e.mot);modal({titulo:'Nota de outro motorista',corpo:cabChave(k)+`<p>${esc(e.dest)} · ${e.cid}<br>Está na rota de <b>${m.nome}</b> (${m.placa}).</p>`,
-    botoes:[['Cancelar','btn-s',null],['Transferir para mim','btn-p',()=>{e.mot=1;S.tab='entregas';render();aviso('Transferência registrada',`NF ${e.nf} agora está no veículo ${eu().placa}. A operação foi avisada.`)}]]});return}
+    botoes:[['Cancelar','btn-s',null],['Transferir para mim','btn-p',()=>{e.mot=1;S.tab='entregas';render();pedeFotoMercadoria(e.nf,`NF ${e.nf} agora está no veículo ${eu().placa}. A operação foi avisada.`)}]]});return}
   modal({titulo:`NF ${e.nf} · ${esc(e.dest)}`,corpo:cabChave(k)+`<p style="margin:12px 0">${e.cid} · ${st(e.sit)}</p>
-    ${e.sit=='pend'?`<label class="btn btn-p btn-lg">${ic('camera')}Registrar entrega: foto do canhoto<input type="file" accept="image/*" capture="environment" hidden onchange="fecha();S.tab='entregas';entregue('${e.nf}')"></label>`:''}`,
+    ${e.sit=='pend'?`<label class="btn btn-p btn-lg">${ic('camera')}Registrar entrega: foto do canhoto<input type="file" accept="image/*" capture="environment" hidden onchange="fecha();S.tab='entregas';entregue('${e.nf}')"></label>`:''}
+    <label class="btn btn-s btn-lg" style="margin-top:8px">${ic('box')}Fotografar mercadoria<input type="file" accept="image/*" capture="environment" hidden onchange="fecha();S.tab='entregas';fotoCarga('Cadastro da nota','${e.nf}')"></label>`,
     botoes:e.sit=='pend'?[['Ocorrência','btn-s',()=>ocorr(e.nf)],['Fechar','btn-s',null]]:[['Fechar','btn-s',null]]});
+}
+// depois de cadastrar/receber a nota, oferece a foto da mercadoria (comprova o estado em que o motorista recebeu)
+function pedeFotoMercadoria(nf,txt){
+  modal({titulo:'Nota cadastrada',corpo:`<p style="margin-top:0">${txt}</p><p style="margin:0 0 12px"><b>Fotografe a mercadoria desta nota</b> para registrar como ela foi recebida.</p>
+   <label class="btn btn-p btn-lg">${ic('camera')}Fotografar mercadoria<input type="file" accept="image/*" capture="environment" hidden onchange="fecha();fotoCarga('Cadastro da nota','${nf}')"></label>`,
+   botoes:[['Agora não','btn-s',null]]});
 }
 function resultadoOp(k){
   const e=achaEntrega(k);
