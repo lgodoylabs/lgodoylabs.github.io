@@ -25,15 +25,28 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 .btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.ok{background:var(--good)}.btn.bad{background:var(--bad)}
 .tablewrap{overflow-x:auto}
 /* celular */
-.phone{width:min(380px,100%);margin:auto;background:#111;border-radius:30px;padding:12px}
-.screen{background:var(--bg);border-radius:20px;min-height:640px;overflow:hidden;display:flex;flex-direction:column}
-.ptop{background:var(--red);color:#fff;padding:12px 14px}.ptop b{font-style:italic}
-.pbody{padding:12px;flex:1;overflow:auto}
-.pnav{display:flex;border-top:1px solid var(--line);background:#fff}
-.pnav button{flex:1;border:0;background:none;padding:10px 0;font-size:12px;color:var(--mut);cursor:pointer}.pnav button.on{color:var(--red);font-weight:700}
+/* app do motorista: ocupa a tela toda no celular; no tablet/computador usa a largura com 2-3 colunas */
+main.mot{padding:0;max-width:none}
+.mapp{display:flex;flex-direction:column;min-height:calc(100vh - 90px);max-width:1100px;margin:auto}
+.ptop{background:#fff;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:10px;order:0}
+.ptop .quem{font-weight:700}.ptop small{color:var(--mut)}
+.pbody{padding:12px 12px 80px;flex:1;order:2}
+.pnav{display:flex;background:#fff;border-top:1px solid var(--line);position:fixed;left:0;right:0;bottom:0;z-index:10;order:1}
+.pnav button{flex:1;border:0;background:none;padding:12px 0 14px;font-size:14px;color:var(--mut);cursor:pointer;border-top:3px solid transparent}
+.pnav button.on{color:var(--red);font-weight:700;border-top-color:var(--red)}
 .big{width:100%;padding:16px;font-size:17px;border-radius:12px;margin-bottom:10px}
+.pgrid{display:grid;gap:12px;grid-template-columns:1fr}.pgrid>.card{margin-bottom:0}
+.acoes{max-width:520px}
+@media (min-width:700px){
+  .pnav{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line)}
+  .pnav button{border-top:0;border-bottom:3px solid transparent;font-size:15px}.pnav button.on{border-bottom-color:var(--red)}
+  .pbody{padding:16px 20px 24px}
+  .pgrid{grid-template-columns:repeat(2,1fr)}
+}
+@media (min-width:1050px){.pgrid{grid-template-columns:repeat(3,1fr)}}
 .item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;font-size:14px}
-.tri button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 8px;font-size:12px;cursor:pointer}
+.tri{display:flex;gap:4px;flex-shrink:0}
+.tri button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:10px 10px;min-height:44px;font-size:13px;cursor:pointer}
 .tri button.s-ok{background:var(--good);color:#fff}.tri button.s-pb{background:var(--bad);color:#fff}.tri button.s-na{background:#98a2b3;color:#fff}
 .aviso{border-left:5px solid var(--warn);background:#fff;border-radius:8px;padding:10px;margin-bottom:8px;font-size:14px}
 .login{max-width:360px;margin:40px auto}.login input,.f input,.f select,.f textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin:4px 0 10px;font-size:15px;font-family:inherit}
@@ -94,7 +107,7 @@ const S={perfil:'motorista',logado:{},ptab:'hoje',jornada:null,chk:{},km:''};
 const $=id=>document.getElementById(id);
 
 // ---------- topo ----------
-const PERFIS=[['motorista','Motorista (celular)'],['operacao','Operação'],['gestor','Gestor'],['admin','Administrador']];
+const PERFIS=[['motorista','Motorista'],['operacao','Operação'],['gestor','Gestor'],['admin','Administrador']];
 function tabs(){$('tabs').innerHTML=PERFIS.map(([k,n])=>`<button class="${S.perfil==k?'on':''}" onclick="S.perfil='${k}';render()">${n}</button>`).join('')}
 
 // ---------- login ----------
@@ -119,25 +132,25 @@ function motorista(){
   if(S.ptab=='jornada')body=mJornada();
   if(S.ptab=='entregas')body=mEntregas();
   if(S.ptab=='avisos')body=mAvisos();
-  return `<div class="phone"><div class="screen">
-   <div class="ptop"><img src="logo-apk.png" alt="APK" style="height:30px;vertical-align:middle;margin-right:6px">${eu().nome}<br><small>${eu().placa} · ${eu().rota}</small></div>
-   <div class="pbody">${body}</div>
+  return `<div class="mapp">
+   <div class="ptop"><div><div class="quem">${eu().nome}</div><small>${eu().placa} · ${eu().rota}</small></div></div>
    <div class="pnav">${nav.map(([k,n])=>`<button class="${S.ptab==k?'on':''}" onclick="S.ptab='${k}';render()">${n}</button>`).join('')}</div>
-  </div></div>`;
+   <div class="pbody">${body}</div>
+  </div>`;
 }
 function mHoje(){
   const naoLido=D.avisos.filter(a=>a.imp&&!a.lidos.includes(1));
   return `${naoLido.map(a=>`<div class="aviso"><b>⚠ ${a.t}</b><br>${a.txt}<br><button class="btn sec" style="margin-top:6px" onclick="lerAviso('${a.t}')">Li e entendi</button></div>`).join('')}
-  <div class="card"><h3>Escala de hoje</h3><div class="mut">Caminhão</div><b>${eu().placa}</b><div class="mut" style="margin-top:6px">Rota</div><b>${eu().rota}</b>
+  <div class="pgrid"><div class="card"><h3>Escala de hoje</h3><div class="mut">Caminhão</div><b>${eu().placa}</b><div class="mut" style="margin-top:6px">Rota</div><b>${eu().rota}</b>
   <div class="mut" style="margin-top:6px">Entregas</div><b>${D.entregas.filter(e=>e.mot==1).length}</b></div>
-  ${S.jornada?`<button class="btn big sec" onclick="S.ptab='jornada';render()">Jornada em andamento →</button>`
-   :`<button class="btn big" onclick="S.ptab='checklist';render()">Iniciar jornada</button><p class="mut">Ao iniciar, faça o checklist do veículo.</p>`}`;
+  <div class="card"><h3>Jornada</h3>${S.jornada?`<button class="btn big sec" onclick="S.ptab='jornada';render()">Jornada em andamento →</button>`
+   :`<button class="btn big" onclick="S.ptab='checklist';render()">Iniciar jornada</button><p class="mut">Ao iniciar, faça o checklist do veículo.</p>`}</div></div>`;
 }
 function mChecklist(){
-  let h=`<h3>Checklist de saída · ${eu().placa}</h3><label class="mut">Km inicial</label>
-  <input class="f" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin-bottom:10px" value="${S.km}" oninput="S.km=this.value" placeholder="ex.: 184.320">`;
-  D.checklist.forEach(([g,itens,crit])=>{
-    h+=`<div class="mut" style="margin:10px 0 4px"><b>${g}</b>${crit?' · crítico':''}</div>`;
+  let h=`<h3>Checklist de saída · ${eu().placa}</h3><div class="acoes"><label class="mut">Km inicial</label>
+  <input class="f" inputmode="numeric" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin-bottom:10px" value="${S.km}" oninput="S.km=this.value" placeholder="ex.: 184.320"></div><div class="pgrid">`;
+  D.checklist.forEach(([g,itens,crit],gi)=>{
+    h+=`${gi?'</div>':''}<div class="card"><div style="margin:0 0 8px"><b>${g}</b><span class="mut">${crit?' · crítico':''}</span></div>`;
     itens.forEach(it=>{const k=g+': '+it,v=S.chk[k];
       h+=`<div class="item"><span>${it}</span><span class="tri">
       <button class="${v=='ok'?'s-ok':''}" onclick="chk('${k}','ok')">OK</button>
@@ -146,8 +159,8 @@ function mChecklist(){
       ${v=='pb'?`<div class="item" style="flex-direction:column;align-items:stretch"><span class="mut">Foto e comentário obrigatórios</span><input type="file" accept="image/*" capture="environment"><input placeholder="O que está errado?" style="padding:8px;border:1px solid var(--line);border-radius:6px"></div>`:''}`;});
   });
   const total=D.checklist.reduce((s,x)=>s+x[1].length,0),feitos=Object.keys(S.chk).length;
-  h+=`<p class="mut">${feitos} de ${total} itens conferidos</p><button class="btn big" onclick="fimChecklist(${total})">Concluir checklist e iniciar</button>
-  <button class="btn big sec" onclick="tudoOk()">(protótipo) marcar tudo OK</button>`;
+  h+=`</div></div><div class="acoes" style="margin-top:14px"><p class="mut">${feitos} de ${total} itens conferidos</p><button class="btn big" onclick="fimChecklist(${total})">Concluir checklist e iniciar</button>
+  <button class="btn big sec" onclick="tudoOk()">(protótipo) marcar tudo OK</button></div>`;
   return h;
 }
 function chk(k,v){S.chk[k]=v;render()}
@@ -164,24 +177,24 @@ const hora=()=>new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-d
 function mJornada(){
   if(!S.jornada)return `<p>Jornada não iniciada.</p><button class="btn big" onclick="S.ptab='checklist';render()">Iniciar jornada</button>`;
   const est=['Direção','Pausa','Refeição','Espera (carga/descarga)'];
-  return `<div class="card" style="text-align:center"><div class="mut">Agora</div><div class="clock">${S.jornada.estado}</div>
+  return `<div class="pgrid"><div class="card" style="text-align:center"><div class="mut">Agora</div><div class="clock">${S.jornada.estado}</div>
   <div class="mut">Direção contínua: 4h10 de 5h30</div><div class="bar"><i style="width:76%"></i></div>
   <p class="mut">Lei 13.103: 30 min de descanso a cada 5h30 de direção (parâmetro editável pelo RH).</p></div>
-  ${est.map(e=>`<button class="btn big ${S.jornada.estado==e?'':'sec'}" onclick="muda('${e}')">${e}</button>`).join('')}
-  <button class="btn big bad" onclick="if(confirm('Encerrar a jornada?')){S.jornada=null;S.chk={};S.ptab='hoje';render()}">Encerrar jornada</button>
-  <h3>Registro de hoje</h3>${S.jornada.log.map(l=>`<div class="item"><span>${l[0]}</span><b>${l[1]}</b></div>`).join('')}`;
+  <div class="card">${est.map(e=>`<button class="btn big ${S.jornada.estado==e?'':'sec'}" onclick="muda('${e}')">${e}</button>`).join('')}
+  <button class="btn big bad" style="margin-bottom:0" onclick="if(confirm('Encerrar a jornada?')){S.jornada=null;S.chk={};S.ptab='hoje';render()}">Encerrar jornada</button></div>
+  <div class="card"><h3>Registro de hoje</h3>${S.jornada.log.map(l=>`<div class="item"><span>${l[0]}</span><b>${l[1]}</b></div>`).join('')}</div></div>`;
 }
 function muda(e){S.jornada.estado=e;S.jornada.log.unshift([e,hora()]);render()}
 function mEntregas(){
   const nCar=FOTOS.filter(f=>f.momento=='carregamento').length;
-  return `<label class="btn big sec" style="display:block;text-align:center">📦 Fotos do carregamento${nCar?` (${nCar})`:''}<input type="file" accept="image/*" capture="environment" hidden onchange="fotoCarga('carregamento')"></label>
-  <p class="mut" style="margin-top:-4px">Opcional: carga no baú, volumes, lacre. Protege você de avaria que não foi sua.</p>`
+  return `<div class="row"><div class="acoes grow"><label class="btn big sec" style="display:block;text-align:center">📦 Fotos do carregamento${nCar?` (${nCar})`:''}<input type="file" accept="image/*" capture="environment" hidden onchange="fotoCarga('carregamento')"></label>
+  <p class="mut" style="margin-top:-4px">Opcional: carga no baú, volumes, lacre. Protege você de avaria que não foi sua.</p></div>
+  <div class="acoes grow"><button class="btn big sec" onclick="alert('Abre a câmera para ler o código de barras da DANFE (chave de 44 dígitos) e consulta o SSW.')">+ Ler DANFE (código de barras)</button></div></div><div class="pgrid">`
   +D.entregas.filter(e=>e.mot==1).map(e=>{const nf=FOTOS.filter(f=>f.nf==e.nf).length;return `<div class="card"><b>NF ${e.nf}</b> · CT-e ${e.cte}<br>${e.dest}<br><span class="mut">${e.cid}</span><br>${tag(e.sit)}
    ${e.sit=='Pendente'?`<div class="row" style="margin-top:8px"><label class="btn ok" style="flex:1;text-align:center">📷 Entregue: foto do canhoto<input type="file" accept="image/*" capture="environment" hidden onchange="entregue('${e.nf}')"></label>
    <button class="btn sec" style="flex:1" onclick="ocorr('${e.nf}')">Ocorrência</button></div>`:''}
    <label class="btn sec" style="display:block;text-align:center;margin-top:8px">📦 Fotos da carga na entrega${nf?` (${nf})`:''}<input type="file" accept="image/*" capture="environment" hidden onchange="fotoCarga('entrega','${e.nf}')"></label>
-   <p class="mut" style="margin:4px 0 0">📍 A localização é gravada junto com cada foto.</p></div>`}).join('')
-   +`<button class="btn big sec" onclick="alert('Abre a câmera para ler o código de barras da DANFE (chave de 44 dígitos) e consulta o SSW.')">+ Ler DANFE (código de barras)</button>`;
+   <p class="mut" style="margin:4px 0 0">📍 A localização é gravada junto com cada foto.</p></div>`}).join('')+'</div>';
 }
 // GPS obrigatório no anexo (canhoto, comprovante, foto de carga)
 function pegaGeo(cb){
@@ -205,8 +218,8 @@ function fotoCarga(momento,nf){
     alert(`Foto do ${momento} guardada${geo.ok?' com localização':' sem localização'}.`+(avaria&&momento=='carregamento'?'\nA operação da filial foi avisada antes da saída.':''));render()});
 }
 function ocorr(nf){const m=prompt('Motivo da ocorrência (ex.: cliente fechado, recusa, endereço não localizado):');if(m){const e=D.entregas.find(x=>x.nf==nf);e.sit='Ocorrência';e.oc=m;render()}}
-function mAvisos(){return D.avisos.map(a=>`<div class="aviso" style="border-color:${a.imp?'var(--warn)':'var(--ok)'}"><b>${a.t}</b><br>${a.txt}<br>
-  ${a.lidos.includes(1)?'<span class="mut">✓ Lido</span>':`<button class="btn sec" style="margin-top:6px" onclick="lerAviso('${a.t}')">Li e entendi</button>`}</div>`).join('')}
+function mAvisos(){return '<div class="pgrid">'+D.avisos.map(a=>`<div class="aviso" style="margin:0;border-color:${a.imp?'var(--warn)':'var(--ok)'}"><b>${a.t}</b><br>${a.txt}<br>
+  ${a.lidos.includes(1)?'<span class="mut">✓ Lido</span>':`<button class="btn sec" style="margin-top:6px" onclick="lerAviso('${a.t}')">Li e entendi</button>`}</div>`).join('')+'</div>'}
 function lerAviso(t){D.avisos.find(a=>a.t==t).lidos.push(1);render()}
 
 // ---------- operação ----------
@@ -296,6 +309,7 @@ function render(){
   if(!S.logado[p])h=login(p);
   else h=p=='motorista'?motorista():p=='operacao'?operacao():p=='gestor'?gestor():admin();
   $('app').innerHTML=h;
+  $('app').className=(p=='motorista'&&S.logado[p])?'mot':'';
 }
 render();
 </script>
