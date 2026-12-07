@@ -197,6 +197,15 @@ td.num{font-variant-numeric:tabular-nums}
 .dlg .dh h4{margin:0;font-size:16px;font-weight:600;flex:1}
 .dlg .db{padding:8px 18px 4px;color:var(--ink2)}
 .dlg .df{display:flex;justify-content:flex-end;gap:8px;padding:14px 18px 16px}
+/* leitor de código de barras */
+.scan{position:relative;background:#0B0D10;border-radius:8px;overflow:hidden;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;color:#9AA3AF}
+.scan video{width:100%;height:100%;object-fit:cover;display:block}
+.scan .guia{position:absolute;left:8%;right:8%;top:38%;bottom:38%;border:2px solid rgba(255,255,255,.85);border-radius:6px;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+.scan .guia:after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:var(--brand);opacity:.9}
+.scan .msg{position:absolute;bottom:10px;left:0;right:0;text-align:center;color:#E5E7EB;font-size:12.5px}
+.chv{font-variant-numeric:tabular-nums;letter-spacing:.04em;font-size:15px}
+.cnt44{font-size:12px;color:var(--mut);text-align:right;margin-top:4px}
+.res{border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:4px}
 .photo{background:#E9EDF2;border:1px solid var(--line);border-radius:6px;height:220px;display:flex;align-items:center;justify-content:center;color:#8A94A3;flex-direction:column;gap:6px}
 </style>
 </head>
@@ -394,10 +403,10 @@ function mEntregas(){
   const minhas=D.entregas.filter(e=>e.mot==1),nCar=D.fotos.filter(f=>f.momento=='Carregamento'&&f.placa==eu().placa).length;
   return `<div class="row" style="margin-bottom:14px"><div><h2>Entregas</h2><div class="mut">${(n=>n==1?'1 pendente':n+' pendentes')(minhas.filter(e=>e.sit=='pend').length)} de ${minhas.length}</div></div><span class="sp"></span>
     <label class="btn btn-s">${ic('box')}Fotos do carregamento${nCar?` · ${nCar}`:''}<input type="file" accept="image/*" capture="environment" hidden onchange="fotoCarga('Carregamento')"></label>
-    <button class="btn btn-s" onclick="aviso('Leitura da DANFE','A câmera lê o código de barras da DANFE (chave de 44 dígitos) e busca os dados da nota no SSW.')">${ic('scan')}Ler DANFE</button></div>
+    <button class="btn btn-p" onclick="abrirLeitor('mot')">${ic('scan')}Ler código de barras</button></div>
    <div class="dl">${minhas.map(e=>{const n=D.fotos.filter(f=>f.nf==e.nf).length;return `<div class="pn dlv"><div class="pn-b">
      <div class="hd"><div style="flex:1"><div class="nf">NF ${e.nf}</div><div class="sm mut">CT-e ${e.cte}</div></div>${st(e.sit)}</div>
-     <div class="dest">${esc(e.dest)}</div><div class="sm mut">${e.cid}</div>
+     <div class="dest">${esc(e.dest)}</div><div class="sm mut">${e.cid}${e.vols&&e.vols.length?` · ${e.vols.length} volume(s) conferido(s)`:''}</div>
      ${e.sit=='pend'?`<div class="btns"><label class="btn btn-p">${ic('camera')}Registrar entrega<input type="file" accept="image/*" capture="environment" hidden onchange="entregue('${e.nf}')"></label>
        <button class="btn btn-s" onclick="ocorr('${e.nf}')">Ocorrência</button></div>`:e.geo?`<div class="note" style="margin-top:10px">${ic('pin')}Canhoto enviado às ${e.hora} · ±${e.geo.prec} m</div>`:''}
      <label class="lnk">${ic('box')}Fotos da carga${n?` (${n})`:''}<input type="file" accept="image/*" capture="environment" hidden onchange="fotoCarga('Entrega','${e.nf}')"></label>
@@ -497,7 +506,7 @@ function oEntregas(){
     <div class="srch">${ic('search')}<input class="inp" placeholder="Buscar NF, CT-e, destinatário" value="${esc(S.q)}" oninput="S.q=this.value;redesenha()"></div>
     <select class="inp" onchange="S.fsit=this.value;render()"><option value="">Todas as situações</option>${Object.entries(SIT).map(([k,v])=>`<option value="${k}" ${S.fsit==k?'selected':''}>${v[0]}</option>`).join('')}</select>
     <select class="inp" onchange="S.fmot=this.value;render()"><option value="">Todos os motoristas</option>${D.motoristas.map(m=>`<option value="${m.id}" ${S.fmot==m.id?'selected':''}>${m.nome}</option>`).join('')}</select>
-    <span class="sp"></span><button class="btn btn-s" onclick="aviso('Exportar','Gera planilha (CSV) e um arquivo ZIP com os canhotos do período filtrado.')">${ic('down')}Exportar</button></div>
+    <span class="sp"></span><button class="btn btn-s" onclick="abrirLeitor('op')">${ic('scan')}Ler código</button><button class="btn btn-s" onclick="aviso('Exportar','Gera planilha (CSV) e um arquivo ZIP com os canhotos do período filtrado.')">${ic('down')}Exportar</button></div>
    <div class="tw" id="tbEnt"><table><thead><tr><th>NF</th><th>CT-e</th><th>Destinatário</th><th>Cidade</th><th>Motorista</th><th>Veículo</th><th>Situação</th><th>Canhoto</th><th>Localização</th><th></th></tr></thead><tbody>
    ${lst.map(e=>{const m=mot(e.mot);return `<tr><td class="num">${e.nf}</td><td class="num">${e.cte}</td><td>${esc(e.dest)}</td><td>${e.cid}</td><td>${m.nome}</td><td class="num">${m.placa}</td>
     <td>${st(e.sit)}${e.oc?`<div class="sm mut">${esc(e.oc)}</div>`:''}</td>
@@ -586,6 +595,132 @@ function aParam(){
   return `<div class="pn"><div class="pn-h"><h3>Regras de jornada e entrega</h3><span class="sp"></span><button class="btn btn-s btn-sm" onclick="aviso('Editar parâmetros','Alterações ficam registradas na auditoria.')">Editar</button></div><div class="tw"><table><tbody>
    ${p.map(x=>`<tr><td style="width:45%">${x[0]}</td><td><b style="font-weight:600">${x[1]}</b></td></tr>`).join('')}</tbody></table></div>
    <div class="alrt">${ic('shield')}<div class="sm">Valores de referência da Lei 13.103/2015, sujeitos à validação do RH/jurídico da APK (STF, ADI 5322).</div></div></div>`;
+}
+
+/* ================= leitor de código de barras =================
+   1º BarcodeDetector nativo (Chrome no Android); se não houver, biblioteca ZXing (carregada só quando abre o leitor).
+   Lê a chave de 44 dígitos da DANFE/DACTE (Code 128) e etiquetas de volume. Digitação manual como plano B. */
+function dvChave(c43){let s=0,p=2;for(let i=c43.length-1;i>=0;i--){s+=+c43[i]*p;p=p==9?2:p+1}const r=s%11;return r<2?0:11-r}
+function chaveFict(nf){const c='35'+'2612'+'11222333000181'+'55'+'001'+String(nf).padStart(9,'0')+'1'+String((nf*7919)%1e8).padStart(8,'0');return c+dvChave(c)}
+D.entregas.forEach(e=>e.chave=chaveFict(+e.nf));
+function lerChave(d){ // devolve dados da chave ou erro
+  if(d.length!=44)return {erro:'A chave tem 44 dígitos.'};
+  if(dvChave(d.slice(0,43))!=+d[43])return {erro:'Dígito verificador não confere. Leia de novo ou confira a digitação.'};
+  const mod=d.slice(20,22);
+  return {chave:d,modelo:mod=='55'?'NF-e':mod=='57'?'CT-e':'Modelo '+mod,uf:d.slice(0,2),aamm:d.slice(4,6)+'/'+d.slice(2,4),cnpj:d.slice(6,20),serie:+d.slice(22,25),num:String(+d.slice(25,34))};
+}
+const fmtChave=c=>c.replace(/(\d{4})(?=\d)/g,'$1 ');
+const LEITOR={ctx:null,stream:null,timer:null,zx:null,lido:false};
+function carregaZXing(){return window.ZXing?Promise.resolve():new Promise((ok,er)=>{const s=document.createElement('script');s.src='https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';s.onload=ok;s.onerror=()=>er(new Error('Não foi possível carregar o leitor'));document.head.appendChild(s)})}
+function zxLeitor(){const h=new Map();const F=ZXing.BarcodeFormat;h.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[F.CODE_128,F.ITF,F.EAN_13,F.CODE_39,F.QR_CODE,F.DATA_MATRIX]);h.set(ZXing.DecodeHintType.TRY_HARDER,true);const r=new ZXing.MultiFormatReader();r.setHints(h);return r}
+// decodifica um recorte (x,y,w,h) de uma imagem/vídeo; devolve o texto ou null
+const CV=document.createElement('canvas');
+function zxRecorte(fonte,sx,sy,sw,sh){
+  const esc=Math.min(1,1600/sw);CV.width=Math.round(sw*esc);CV.height=Math.max(1,Math.round(sh*esc));
+  const cx=CV.getContext('2d',{willReadFrequently:true});cx.drawImage(fonte,sx,sy,sw,sh,0,0,CV.width,CV.height);
+  try{const bmp=new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(CV)));return LEITOR.zxr.decodeWithState(bmp).getText()}catch(e){return null}
+}
+// foto inteira: tenta a imagem toda e depois faixas horizontais sobrepostas, com e sem as laterais
+// (na DANFE o código fica dentro de uma moldura; a linha da borda colada ao código atrapalha a leitura)
+function zxFoto(img){
+  const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;
+  let t=zxRecorte(img,0,0,W,H);if(t)return t;
+  for(const lat of [0.04,0,0.09]){const x=Math.round(W*lat),w=W-2*x;
+    for(const alt of [0.15,0.25]){const h=Math.round(H*alt);for(let y=0;y+h<=H;y+=Math.round(h/3)){t=zxRecorte(img,x,y,w,h);if(t)return t}}}
+  return null;
+}
+async function nativo(){if(!('BarcodeDetector' in window))return null;try{const f=await BarcodeDetector.getSupportedFormats();if(!f.includes('code_128'))return null;return new BarcodeDetector({formats:f.filter(x=>['code_128','itf','ean_13','code_39','qr_code','data_matrix'].includes(x))})}catch(e){return null}}
+function abrirLeitor(ctx){
+  LEITOR.ctx=ctx;LEITOR.lido=false;
+  $('modal').innerHTML=`<div class="ov"><div class="dlg" role="dialog" aria-modal="true">
+   <div class="dh"><h4>Ler código de barras</h4><button class="btn btn-g btn-sm" onclick="fechaLeitor()" aria-label="Fechar">${ic('x')}</button></div>
+   <div class="db"><div class="scan" id="scanBox"><video id="scanVid" playsinline muted></video><div class="guia"></div><div class="msg" id="scanMsg">Abrindo a câmera…</div></div>
+    <p class="sm mut" style="margin:10px 0 0">Aponte para o código de barras da DANFE, do DACTE ou da etiqueta de volume, dentro do retângulo.</p>
+    <p class="sm" style="margin:6px 0 0"><a href="danfe-exemplo.png" target="_blank" rel="noopener">DANFE de exemplo</a> · <a href="etiqueta-exemplo.png" target="_blank" rel="noopener">etiqueta de exemplo</a> <span class="mut">(abra em outra tela para testar)</span></p></div>
+   <div class="df" style="flex-wrap:wrap"><label class="btn btn-s">${ic('camera')}Ler de uma foto<input id="scanFoto" type="file" accept="image/*" capture="environment" hidden onchange="leFoto(this)"></label>
+    <button class="btn btn-s" onclick="digitarChave()">Digitar chave</button></div></div></div>`;
+  iniciaCamera();
+}
+async function iniciaCamera(){
+  const msg=t=>{const m=$('scanMsg');if(m)m.textContent=t};
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg('Câmera indisponível neste navegador. Use "Ler de uma foto" ou "Digitar chave".');return}
+  try{
+    const det=await nativo();
+    if(det){
+      LEITOR.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
+      const v=$('scanVid');if(!v){paraCamera();return}v.srcObject=LEITOR.stream;await v.play();msg('Procurando código…');
+      LEITOR.timer=setInterval(async()=>{if(LEITOR.lido||!$('scanVid'))return;try{const r=await det.detect(v);if(r.length)achou(r[0].rawValue)}catch(e){}},250);
+    }else{
+      msg('Carregando leitor…');await carregaZXing();if(!$('scanVid'))return;
+      LEITOR.zxr=zxLeitor();
+      LEITOR.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
+      const v=$('scanVid');if(!v){paraCamera();return}v.srcObject=LEITOR.stream;await v.play();msg('Procurando código…');
+      // lê só a faixa do retângulo-guia (mais rápido e mais certeiro que o quadro inteiro)
+      LEITOR.timer=setInterval(()=>{if(LEITOR.lido||!$('scanVid')||!v.videoWidth)return;const W=v.videoWidth,H=v.videoHeight;
+        const t=zxRecorte(v,Math.round(W*.04),Math.round(H*.30),Math.round(W*.92),Math.round(H*.40))||zxRecorte(v,0,0,W,H);if(t)achou(t)},300);
+    }
+  }catch(e){msg(e&&e.name=='NotAllowedError'?'Permissão da câmera negada. Use "Ler de uma foto" ou "Digitar chave".':'Não foi possível abrir a câmera. Use "Ler de uma foto" ou "Digitar chave".')}
+}
+function paraCamera(){clearInterval(LEITOR.timer);LEITOR.timer=null;if(LEITOR.stream){LEITOR.stream.getTracks().forEach(t=>t.stop());LEITOR.stream=null}}
+function fechaLeitor(){paraCamera();fecha()}
+async function leFoto(inp){
+  const f=inp.files&&inp.files[0];if(!f)return;const m=$('scanMsg');if(m)m.textContent='Lendo a foto…';
+  const url=URL.createObjectURL(f);
+  try{
+    const det=await nativo();
+    if(det){const bmp=await createImageBitmap(f);const r=await det.detect(bmp);if(r.length){achou(r[0].rawValue);return}}
+    await carregaZXing();LEITOR.zxr=LEITOR.zxr||zxLeitor();
+    const img=new Image();img.src=url;await img.decode();
+    const t=zxFoto(img);if(t){achou(t);return}throw new Error('nada');
+  }catch(e){if(m)m.textContent='Nenhum código encontrado na foto. Tente de novo mais perto, ou digite a chave.'}
+  finally{URL.revokeObjectURL(url)}
+}
+window.__leCodigo=achou; // usado no teste automático
+function achou(txt){
+  if(LEITOR.lido)return;LEITOR.lido=true;paraCamera();if(navigator.vibrate)navigator.vibrate(80);
+  tratarCodigo(String(txt).trim());
+}
+function digitarChave(){
+  paraCamera();
+  modal({titulo:'Digitar chave de acesso',corpo:`<label class="lb">Chave da NF-e ou CT-e (44 dígitos)</label>
+   <input id="mval" class="inp chv" inputmode="numeric" autocomplete="off" placeholder="0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000" oninput="mascaraChave(this)">
+   <div class="cnt44" id="c44">0 de 44</div><p class="sm mut" style="margin:8px 0 0">Também aceita colar a chave copiada. O dígito verificador é conferido antes de buscar.</p>`,
+   botoes:[['Cancelar','btn-s',null],['Buscar','btn-p',v=>tratarCodigo(v||'')]]});
+}
+function mascaraChave(el){const d=el.value.replace(/\D/g,'').slice(0,44);el.value=fmtChave(d);$('c44').textContent=d.length+' de 44'}
+function tratarCodigo(txt){
+  const d=txt.replace(/\D/g,'');
+  if(d.length==44){const k=lerChave(d);if(k.erro){modal({titulo:'Chave inválida',corpo:`<p style="margin-top:0">${k.erro}</p><div class="res chv">${fmtChave(d)}</div>`,botoes:[['Digitar','btn-s',digitarChave],['Ler de novo','btn-p',()=>abrirLeitor(LEITOR.ctx)]]});return}
+    return LEITOR.ctx=='op'?resultadoOp(k):resultadoMot(k)}
+  return resultadoVolume(txt);
+}
+function cabChave(k){return `<div class="res"><div class="row" style="gap:8px"><b>${k.modelo} ${k.num}</b><span class="sm mut">Série ${k.serie} · emitida ${k.aamm} · UF ${k.uf}</span></div>
+  <div class="sm mut chv" style="margin-top:4px">${fmtChave(k.chave)}</div></div>`}
+function achaEntrega(k){return D.entregas.find(e=>e.chave==k.chave)||D.entregas.find(e=>(k.modelo=='NF-e'?e.nf:e.cte)==k.num)}
+function resultadoMot(k){
+  const e=achaEntrega(k);
+  if(!e){modal({titulo:'Nota fora da sua rota',corpo:cabChave(k)+`<p>Esta nota não está nas suas entregas de hoje. Ao adicionar, os dados do destinatário são buscados no SSW pela chave e a operação é avisada.</p>`,
+    botoes:[['Cancelar','btn-s',null],['Adicionar à minha rota','btn-p',()=>{D.entregas.push({nf:k.modelo=='NF-e'?k.num:'—',cte:k.modelo=='CT-e'?k.num:'—',chave:k.chave,dest:'Destinatário (consulta SSW)',cid:'—',mot:1,sit:'pend'});S.tab='entregas';render();aviso('Nota adicionada',`${k.modelo} ${k.num} incluída nas suas entregas de hoje.`)}]]});return}
+  if(e.mot!=1){const m=mot(e.mot);modal({titulo:'Nota de outro motorista',corpo:cabChave(k)+`<p>${esc(e.dest)} · ${e.cid}<br>Está na rota de <b>${m.nome}</b> (${m.placa}).</p>`,
+    botoes:[['Cancelar','btn-s',null],['Transferir para mim','btn-p',()=>{e.mot=1;S.tab='entregas';render();aviso('Transferência registrada',`NF ${e.nf} agora está no veículo ${eu().placa}. A operação foi avisada.`)}]]});return}
+  modal({titulo:`NF ${e.nf} · ${esc(e.dest)}`,corpo:cabChave(k)+`<p style="margin:12px 0">${e.cid} · ${st(e.sit)}</p>
+    ${e.sit=='pend'?`<label class="btn btn-p btn-lg">${ic('camera')}Registrar entrega: foto do canhoto<input type="file" accept="image/*" capture="environment" hidden onchange="fecha();S.tab='entregas';entregue('${e.nf}')"></label>`:''}`,
+    botoes:e.sit=='pend'?[['Ocorrência','btn-s',()=>ocorr(e.nf)],['Fechar','btn-s',null]]:[['Fechar','btn-s',null]]});
+}
+function resultadoOp(k){
+  const e=achaEntrega(k);
+  if(!e){modal({titulo:'Nota não encontrada',corpo:cabChave(k)+'<p>Nenhuma entrega com esta chave na filial.</p>',botoes:[['Fechar','btn-s',null]]});return}
+  if(['env','ok'].includes(e.sit)){verCanhoto(e.nf);return}
+  const m=mot(e.mot);modal({titulo:`NF ${e.nf} · ${esc(e.dest)}`,corpo:cabChave(k)+`<dl class="kv" style="margin-top:12px"><dt>Situação</dt><dd>${st(e.sit)}</dd><dt>Motorista</dt><dd>${m.nome}</dd><dt>Veículo</dt><dd>${m.placa}</dd><dt>Cidade</dt><dd>${e.cid}</dd></dl>`,botoes:[['Fechar','btn-s',null]]});
+}
+function resultadoVolume(txt){
+  const nf=(txt.match(/(\d{5,9})/)||[])[1],e=nf&&D.entregas.find(x=>x.nf==String(+nf));
+  const minhas=D.entregas.filter(x=>x.mot==1);
+  modal({titulo:'Etiqueta de volume',corpo:`<div class="res"><div class="sm mut">Código lido</div><div class="chv"><b>${esc(txt)}</b></div></div>
+   ${LEITOR.ctx=='op'?(e?`<p>Volume da NF ${e.nf} · ${esc(e.dest)} · motorista ${mot(e.mot).nome}.</p>`:'<p>Etiqueta sem nota correspondente na filial.</p>'):
+   `<div class="fld" style="margin-top:12px"><label class="lb">Vincular à entrega</label><select id="msel" class="inp">${minhas.map(x=>`<option value="${x.nf}" ${e&&e.nf==x.nf?'selected':''}>NF ${x.nf} · ${esc(x.dest)}</option>`).join('')}</select></div>
+    <p class="sm mut" style="margin:0">${e?'A nota foi identificada pela etiqueta.':'A nota não foi identificada pela etiqueta: escolha na lista.'}</p>`}`,
+   botoes:LEITOR.ctx=='op'?[['Fechar','btn-s',null]]:[['Cancelar','btn-s',null],['Conferir volume','btn-p',(v,s)=>{const x=D.entregas.find(y=>y.nf==s);(x.vols=x.vols||[]).push(txt);S.tab='entregas';render();aviso('Volume conferido',`Volume vinculado à NF ${s}. Total conferido: ${x.vols.length}.`)}]]});
 }
 
 /* ================= render ================= */
