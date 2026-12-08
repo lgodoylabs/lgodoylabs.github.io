@@ -303,7 +303,7 @@ const D={
     {momento:'Carregamento',nf:'—',avaria:true,obs:'2 volumes amassados no fundo do baú',hora:'05:48',geo:{ok:1,lat:'-23.50110',lon:'-46.87600',prec:15},mot:'Marcos Exemplo',placa:'TST-2B22'},
     {momento:'Entrega',nf:'100204',avaria:false,obs:'',hora:'08:46',geo:{ok:1,lat:'-23.50150',lon:'-47.45800',prec:20},mot:'Marcos Exemplo',placa:'TST-2B22'}]
 };
-const SIT={pend:['Pendente','var(--st-pend)'],sem:['Entregue sem canhoto','var(--st-sem)'],env:['Canhoto a conferir','var(--st-env)'],ok:['Canhoto aprovado','var(--st-ok)'],oc:['Ocorrência','var(--st-oc)'],tr:['Em trânsito (SSW)','var(--st-tr)']};
+const SIT={pend:['Pendente','var(--st-pend)'],sem:['Entregue sem canhoto','var(--st-sem)'],env:['Canhoto a conferir','var(--st-env)'],ok:['Canhoto aprovado','var(--st-ok)'],oc:['Ocorrência','var(--st-oc)'],tr:['Em trânsito','var(--st-tr)']};
 const st=k=>`<span class="st" style="--c:${SIT[k][1]}"><i></i>${SIT[k][0]}</span>`;
 const mot=id=>D.motoristas.find(m=>m.id==id);
 const hora=()=>new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
@@ -338,7 +338,7 @@ function login(p){
   const m=p=='motorista',a=p=='admin';
   return `<div class="login"><div class="lft"><div><img src="logo-apk.png" alt="APK Transporte e Logística">
    <h2>${m?'Aplicativo do motorista':'Gestão de entregas, canhotos e jornada'}</h2>
-   <p>${m?'Escala do dia, checklist do veículo, jornada e comprovantes de entrega em um só lugar.':'Rastreio integrado ao SSW, conferência de canhotos, controle de jornada e frota das filiais APK.'}</p>
+   <p>${m?'Escala do dia, checklist do veículo, jornada e comprovantes de entrega em um só lugar.':'Rastreio dos veículos pela Raster, conferência de canhotos, controle de jornada e frota das filiais APK.'}</p>
    <ul><li>${ic('route')}Rastreio por chave da NF-e</li><li>${ic('camera')}Canhoto com foto e localização</li><li>${ic('clip')}Checklist de saída do veículo</li><li>${ic('clock')}Jornada conforme Lei 13.103</li></ul></div>
    <div class="foot sm" style="color:#6B7380">APK Logística e Transporte Ltda · CNPJ 01.502.510/0001-20</div></div>
   <div class="rgt"><form onsubmit="event.preventDefault();S.logado.${p}=1;render()">
@@ -479,11 +479,11 @@ function lerAviso(t){D.avisos.find(a=>a.t==t).lidos.push(1);render()}
 
 /* ================= escritório ================= */
 const NAV=[
-  ['Operação',[['painel','Painel','painel'],['entregas','Entregas e canhotos','doc'],['fotos','Fotos da carga','camera'],['rastreio','Rastreio SSW','route'],['escala','Escala','cal'],['mural','Mural de avisos','mega']]],
+  ['Operação',[['painel','Painel','painel'],['entregas','Entregas e canhotos','doc'],['fotos','Fotos da carga','camera'],['rastreio','Rastreio (Raster)','route'],['escala','Escala','cal'],['mural','Mural de avisos','mega']]],
   ['Gestão',[['jornada','Jornada','clock'],['frota','Checklist e frota','truck']],'gestor'],
   ['Administração',[['cadastros','Cadastros','users'],['parametros','Parâmetros','sliders']],'admin']];
 const PODE={operacao:0,gestor:1,admin:2},NIVEL={undefined:0,gestor:1,admin:2};
-const TIT={painel:'Painel',entregas:'Entregas e canhotos',fotos:'Fotos da carga',rastreio:'Rastreio SSW',escala:'Escala',mural:'Mural de avisos',jornada:'Jornada dos motoristas',frota:'Checklist e frota',cadastros:'Cadastros',parametros:'Parâmetros'};
+const TIT={painel:'Painel',entregas:'Entregas e canhotos',fotos:'Fotos da carga',rastreio:'Rastreio (Raster)',escala:'Escala',mural:'Mural de avisos',jornada:'Jornada dos motoristas',frota:'Checklist e frota',cadastros:'Cadastros',parametros:'Parâmetros'};
 const USR={operacao:['Ana Operação','Operação · Barueri'],gestor:['Rui Gestor','Gestor · Barueri'],admin:['Administrador','Todas as filiais']};
 function escritorio(){
   const p=S.perfil,niv=PODE[p];
@@ -565,10 +565,15 @@ function oFotos(){
    </tbody></table></div></div>`;
 }
 function oRastreio(){
-  const ev=[['100208','55008','Empório Teta','Saída de unidade','Recife/PE','07/12 07:40','tr'],['100206','55006','Loja Zeta','Ocorrência: estabelecimento fechado','Ribeirão Preto/SP','07/12 10:12','oc'],['100204','55004','Mercado Delta','Mercadoria entregue','Sorocaba/SP','07/12 08:47','ok']];
-  return `<div class="pn" style="margin-bottom:16px"><div class="pn-b row"><div style="flex:1;min-width:260px"><b>Integração SSW</b><div class="sm mut">Consulta pública por chave da NF-e (mesma leitura usada no G-Track). Gravação de ocorrências no SSW depende de acesso à API da APK.</div></div><span class="st" style="--c:var(--st-ok)"><i></i>Última leitura 07:30</span></div></div>
-   <div class="pn"><div class="tw"><table><thead><tr><th>NF</th><th>CT-e</th><th>Destinatário</th><th>Último evento</th><th>Local</th><th>Data</th><th>Situação</th></tr></thead><tbody>
-   ${ev.map(r=>`<tr><td class="num">${r[0]}</td><td class="num">${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td class="num">${r[5]}</td><td>${st(r[6])}</td></tr>`).join('')}</tbody></table></div></div>`;
+  // posição de cada veículo vem da Raster (gerenciadora de risco); a situação de cada nota vem do próprio APK Track
+  const pos={1:['Rod. Anhanguera, km 92 · Campinas/SP','08:41','Em movimento · 62 km/h','tr','SM 784512',2,'Comércio Beta · 4,1 km'],
+             2:['Av. Gen. Osório · Sorocaba/SP','08:39','Parado há 12 min (cliente)','ok','SM 784519',1,'Mercado Delta · no local'],
+             3:['Rod. Anhanguera, km 241 · Pirassununga/SP','08:37','Parada não prevista há 25 min','oc','SM 784530',3,'Loja Zeta · 78 km'],
+             4:['BR-232, km 98 · Gravatá/PE','08:40','Em movimento · 71 km/h','tr','SM 784533',2,'Empório Teta · 41 km']};
+  return `<div class="pn" style="margin-bottom:16px"><div class="pn-b row"><div style="flex:1;min-width:260px"><b>Integração Raster</b><div class="sm mut">Posição dos veículos e alertas da viagem (SM) lidos do webservice da Raster, com o acesso que a Raster libera para a APK. A situação de cada nota (coletada, entregue, ocorrência) vem do próprio APK Track: leitura da DANFE, canhoto com GPS e ocorrências do motorista.</div></div><span class="st" style="--c:var(--st-ok)"><i></i>Posições de 08:41</span></div></div>
+   <div class="pn"><div class="pn-h"><h3>Veículos em viagem</h3></div><div class="tw"><table><thead><tr><th>Placa</th><th>Motorista</th><th>Viagem (Raster)</th><th>Última posição</th><th>Hora</th><th>Situação</th><th>Notas a bordo</th><th>Próxima entrega</th></tr></thead><tbody>
+   ${D.motoristas.map(m=>{const r=pos[m.id];return `<tr><td class="num" style="white-space:nowrap">${m.placa}</td><td>${m.nome}<div class="sm mut">${m.veic}</div></td><td class="num">${r[4]}</td><td>${r[0]}</td><td class="num">${r[1]}</td><td><span class="st" style="--c:var(--st-${r[3]})"><i></i>${r[2]}</span></td><td class="num">${r[5]}</td><td>${r[6]}</td></tr>`}).join('')}</tbody></table></div>
+   <div class="alrt">${ic('alert')}<div class="sm"><b>Alerta da Raster:</b> TST-3C33 com parada não prevista há 25 min em Pirassununga/SP. A central da Raster já foi acionada; a operação vê o alerta aqui sem abrir outro sistema.</div></div></div>`;
 }
 function oEscala(){
   const dias=['Seg 08','Ter 09','Qua 10','Qui 11','Sex 12','Sáb 13'];
@@ -741,8 +746,8 @@ function cabChave(k){return `<div class="res"><div class="row" style="gap:8px"><
 function achaEntrega(k){return D.entregas.find(e=>e.chave==k.chave)||D.entregas.find(e=>(k.modelo=='NF-e'?e.nf:e.cte)==k.num)}
 function resultadoMot(k){
   const e=achaEntrega(k);
-  if(!e){modal({titulo:'Nota fora da sua rota',corpo:cabChave(k)+`<p>Esta nota não está nas suas entregas de hoje. Ao adicionar, os dados do destinatário são buscados no SSW pela chave e a operação é avisada.</p>`,
-    botoes:[['Cancelar','btn-s',null],['Adicionar à minha rota','btn-p',()=>{const n=k.modelo=='NF-e'?k.num:'—';D.entregas.push({nf:n,cte:k.modelo=='CT-e'?k.num:'—',chave:k.chave,dest:'Destinatário (consulta SSW)',cid:'—',mot:1,sit:'pend'});S.tab='entregas';render();pedeFotoMercadoria(n,`${k.modelo} ${k.num} incluída nas suas entregas de hoje.`)}]]});return}
+  if(!e){modal({titulo:'Nota fora da sua rota',corpo:cabChave(k)+`<p>Esta nota não está nas suas entregas de hoje. Ao adicionar, a nota entra na sua rota e a operação é avisada para conferir o destinatário.</p>`,
+    botoes:[['Cancelar','btn-s',null],['Adicionar à minha rota','btn-p',()=>{const n=k.modelo=='NF-e'?k.num:'—';D.entregas.push({nf:n,cte:k.modelo=='CT-e'?k.num:'—',chave:k.chave,dest:'Destinatário a conferir',cid:'—',mot:1,sit:'pend'});S.tab='entregas';render();pedeFotoMercadoria(n,`${k.modelo} ${k.num} incluída nas suas entregas de hoje.`)}]]});return}
   if(e.mot!=1){const m=mot(e.mot);modal({titulo:'Nota de outro motorista',corpo:cabChave(k)+`<p>${esc(e.dest)} · ${e.cid}<br>Está na rota de <b>${m.nome}</b> (${m.placa}).</p>`,
     botoes:[['Cancelar','btn-s',null],['Transferir para mim','btn-p',()=>{e.mot=1;S.tab='entregas';render();pedeFotoMercadoria(e.nf,`NF ${e.nf} agora está no veículo ${eu().placa}. A operação foi avisada.`)}]]});return}
   modal({titulo:`NF ${e.nf} · ${esc(e.dest)}`,corpo:cabChave(k)+`<p style="margin:12px 0">${e.cid} · ${st(e.sit)}</p>
