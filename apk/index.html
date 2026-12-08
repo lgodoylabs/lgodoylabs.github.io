@@ -220,6 +220,9 @@ td.num{font-variant-numeric:tabular-nums}
 .lt-base .dica{font-size:13px;color:#C9CED6;margin:0 auto 14px;max-width:460px}
 .lt-base .bts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .lt-base a{color:#C9CED6}
+.cats{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px}
+#gFoto.ok{border-color:var(--st-ok);color:var(--st-ok)}
 .chv{font-variant-numeric:tabular-nums;letter-spacing:.04em;font-size:15px}
 .cnt44{font-size:12px;color:var(--mut);text-align:right;margin-top:4px}
 .res{border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:4px}
@@ -257,6 +260,7 @@ const IC={
   x:'<path d="M6 6l12 12M18 6 6 18"/>',
   menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
   home:'<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',
+  cash:'<rect x="2.5" y="6" width="19" height="12" rx="1.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9.5v5M18 9.5v5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   shield:'<path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>'
 };
@@ -280,25 +284,17 @@ const D={
     {nf:'100206',cte:'55006',dest:'Loja Zeta',cid:'Ribeirão Preto/SP',mot:3,sit:'oc',oc:'Estabelecimento fechado'},
     {nf:'100207',cte:'55007',dest:'Casa Eta',cid:'Caruaru/PE',mot:4,sit:'env',geo:{ok:1,lat:'-8.28330',lon:'-35.97600',prec:25,dist:1850},hora:'10:05'},
     {nf:'100208',cte:'55008',dest:'Empório Teta',cid:'Caruaru/PE',mot:4,sit:'tr'}],
-  checklist:[
-    ['Pneus',['Calibragem (inspeção visual)','Sulco e desgaste','Cortes ou bolhas','Estepe','Porcas das rodas'],true],
-    ['Iluminação',['Faróis','Lanternas','Setas','Luz de freio','Luz de ré','Pisca-alerta'],true],
-    ['Freios',['Pedal de freio','Freio de estacionamento','Sistema pneumático (se houver)'],true],
-    ['Quinta roda e engate (cavalo + carreta)',['Quinta roda travada no pino-rei (puxar para testar)','Quinta roda lubrificada e sem folga','Mangueiras de ar e cabo elétrico da carreta','Pés de apoio da carreta recolhidos'],true],
-    ['Motor',['Nível de óleo','Arrefecimento','Vazamentos aparentes'],true],
-    ['Cabine',['Retrovisores','Para-brisa e limpadores','Buzina','Cintos de segurança'],false],
-    ['Equipamentos obrigatórios',['Extintor (validade)','Triângulo','Macaco e chave de roda'],true],
-    ['Documentação',['CRLV','CNH','Tacógrafo'],true],
-    ['Carga',['Baú / lona','Travas e amarração'],true]],
   avisos:[
     {t:'Escala especial no feriado de 25/12',txt:'As filiais não operam no dia 25. Confira sua escala da semana com o tráfego.',imp:true,data:'07/12',lidos:[2]},
     {t:'Padrão de foto do canhoto',txt:'Fotografe o canhoto inteiro, com data, nome legível e assinatura do recebedor.',imp:false,data:'02/12',lidos:[1,2,3]}],
-  reprovados:[{placa:'TST-3C33',mot:'José Fictício',item:'Iluminação · Luz de freio',hora:'06:12',sit:'aguard'}],
-  jornada:[
-    {mot:'Carlos Teste',ini:'06:00',dir:'4h10',pausa:'0h30',esp:'0h40',total:'5h20',alerta:''},
-    {mot:'Marcos Exemplo',ini:'05:30',dir:'5h20',pausa:'0h00',esp:'0h15',total:'5h35',alerta:'5h20 de direção contínua: pausa obrigatória em 10 min'},
-    {mot:'José Fictício',ini:'06:05',dir:'0h00',pausa:'0h00',esp:'0h00',total:'0h45',alerta:'Veículo aguardando liberação do checklist'},
-    {mot:'Paulo Demo',ini:'07:00',dir:'3h00',pausa:'0h30',esp:'1h10',total:'4h40',alerta:''}],
+  catGasto:[['Combustível',0,1],['Arla 32',0,1],['Pedágio',0,0],['Borracheiro',0,0],['Hospedagem',150,0],['Refeição',45,0],['Estacionamento',0,0],['Manutenção e peças',0,0],['Lavagem',0,0],['Outros',0,0]],
+  despesas:[
+    {id:1,mot:2,cat:'Combustível',valor:612.40,litros:98.5,km:'184.233',hora:'07/12 05:41',local:'Posto Rod. Castello Branco, km 34 · Barueri/SP',geo:{ok:1,lat:'-23.49920',lon:'-46.87110',prec:11},sit:'ok',obs:''},
+    {id:2,mot:2,cat:'Pedágio',valor:18.90,hora:'07/12 06:20',local:'Praça Itu · SP-75',geo:{ok:1,lat:'-23.26410',lon:'-47.29870',prec:14},sit:'pend',obs:''},
+    {id:3,mot:3,cat:'Borracheiro',valor:80.00,hora:'07/12 09:55',local:'Pirassununga/SP',geo:{ok:1,lat:'-21.99600',lon:'-47.42570',prec:18},sit:'pend',obs:'Conserto de pneu do 2º eixo'},
+    {id:4,mot:3,cat:'Refeição',valor:62.00,hora:'07/12 12:30',local:'Pirassununga/SP',geo:{ok:1,lat:'-21.99710',lon:'-47.42690',prec:9},sit:'pend',obs:''},
+    {id:5,mot:4,cat:'Arla 32',valor:74.80,litros:20,km:'98.410',hora:'07/12 07:12',local:'Recife/PE',geo:{ok:1,lat:'-8.11200',lon:'-34.95100',prec:16},sit:'pend',obs:''},
+    {id:6,mot:4,cat:'Hospedagem',valor:140.00,hora:'06/12 21:40',local:'Caruaru/PE',geo:{ok:1,lat:'-8.28400',lon:'-35.97500',prec:22},sit:'rec',obs:'',motivo:'Cupom ilegível'}],
   fotos:[
     {momento:'Carregamento',nf:'—',avaria:true,obs:'2 volumes amassados no fundo do baú',hora:'05:48',geo:{ok:1,lat:'-23.50110',lon:'-46.87600',prec:15},mot:'Marcos Exemplo',placa:'TST-2B22'},
     {momento:'Entrega',nf:'100204',avaria:false,obs:'',hora:'08:46',geo:{ok:1,lat:'-23.50150',lon:'-47.45800',prec:20},mot:'Marcos Exemplo',placa:'TST-2B22'}]
@@ -311,7 +307,7 @@ const osm=g=>`https://www.openstreetmap.org/?mlat=${g.lat}&mlon=${g.lon}#map=17/
 const LIMITE=500; // metros: acima disso, "fora do local"
 
 /* ================= estado ================= */
-const S={perfil:'motorista',logado:{},page:'painel',sub:'usuarios',tab:'hoje',jornada:null,chk:{},km:'',q:'',fsit:'',fmot:'',side:false};
+const S={perfil:'motorista',logado:{},page:'painel',sub:'usuarios',tab:'hoje',km:'',q:'',fsit:'',fmot:'',side:false};
 const $=id=>document.getElementById(id);
 
 /* ================= janela ================= */
@@ -337,9 +333,9 @@ function trocaPerfil(k){S.perfil=k;S.page='painel';S.side=false;render()}
 function login(p){
   const m=p=='motorista',a=p=='admin';
   return `<div class="login"><div class="lft"><div><img src="logo-apk.png" alt="APK Transporte e Logística">
-   <h2>${m?'Aplicativo do motorista':'Gestão de entregas, canhotos e jornada'}</h2>
-   <p>${m?'Escala do dia, checklist do veículo, jornada e comprovantes de entrega em um só lugar.':'Rastreio dos veículos pela Raster, conferência de canhotos, controle de jornada e frota das filiais APK.'}</p>
-   <ul><li>${ic('route')}Rastreio por chave da NF-e</li><li>${ic('camera')}Canhoto com foto e localização</li><li>${ic('clip')}Checklist de saída do veículo</li><li>${ic('clock')}Jornada conforme Lei 13.103</li></ul></div>
+   <h2>${m?'Aplicativo do motorista':'Gestão de entregas, canhotos e gastos'}</h2>
+   <p>${m?'Entregas do dia, comprovantes com foto e localização e gastos da viagem em um só lugar.':'Rastreio dos veículos pela Raster, conferência de canhotos e controle de gastos de viagem das filiais APK.'}</p>
+   <ul><li>${ic('scan')}Leitura do código de barras da DANFE</li><li>${ic('camera')}Canhoto com foto e localização</li><li>${ic('cash')}Gastos de viagem com foto do cupom</li><li>${ic('route')}Posição dos veículos pela Raster</li></ul></div>
    <div class="foot sm" style="color:#6B7380">APK Logística e Transporte Ltda · CNPJ 01.502.510/0001-20</div></div>
   <div class="rgt"><form onsubmit="event.preventDefault();S.logado.${p}=1;render()">
    <h3>Entrar</h3><p class="mut" style="margin:0 0 22px">${m?'Use seu CPF ou matrícula. A senha é pessoal.':a?'Acesso do administrador, com código de verificação.':'Acesso da equipe de operação e gestão.'}</p>
@@ -353,13 +349,13 @@ function login(p){
 /* ================= app do motorista ================= */
 const eu=()=>D.motoristas[0];
 function appMot(){
-  const tabs=[['hoje','Hoje','home'],['jornada','Jornada','clock'],['entregas','Entregas','box'],['avisos','Avisos','mega']];
+  const tabs=[['hoje','Hoje','home'],['entregas','Entregas','box'],['gastos','Gastos','cash'],['avisos','Avisos','mega']];
   const nAv=D.avisos.filter(a=>!a.lidos.includes(1)).length;
-  const corpo={hoje:mHoje,checklist:mCheck,jornada:mJornada,entregas:mEntregas,avisos:mAvisos}[S.tab]();
+  const corpo={hoje:mHoje,entregas:mEntregas,gastos:mGastos,avisos:mAvisos}[S.tab]();
   return `<div class="app">
    <div class="abar"><img src="logo-apk.png" alt="APK"><div class="who"><b>${eu().nome}</b><small>${eu().placa} · ${eu().veic}</small></div>
     <span class="sp"></span><button class="btn btn-g" onclick="S.logado.motorista=0;render()" aria-label="Sair">${ic('out')}</button></div>
-   <nav class="atabs">${tabs.map(([k,n,i])=>`<button class="${S.tab==k||(k=='hoje'&&S.tab=='checklist')?'on':''}" onclick="S.tab='${k}';render()">${ic(i)}<span>${n}${k=='avisos'&&nAv?` (${nAv})`:''}</span></button>`).join('')}</nav>
+   <nav class="atabs">${tabs.map(([k,n,i])=>`<button class="${S.tab==k?'on':''}" onclick="S.tab='${k}';render()">${ic(i)}<span>${n}${k=='avisos'&&nAv?` (${nAv})`:''}</span></button>`).join('')}</nav>
    <main class="abody">${corpo}</main></div>`;
 }
 function mHoje(){
@@ -372,51 +368,10 @@ function mHoje(){
    <div class="cols c2"><div class="pn"><div class="pn-b"><dl class="kv">
      <dt>Veículo</dt><dd>${eu().placa} · ${eu().veic}</dd><dt>Rota</dt><dd>${eu().rota}</dd>
      <dt>Entregas</dt><dd>${minhas.length}</dd><dt>Filial</dt><dd>${eu().filial}</dd></dl></div></div>
-    <div class="pn"><div class="pn-b">${S.jornada?`<div class="mut sm">Jornada iniciada às ${S.jornada.log[S.jornada.log.length-1][1]}</div><div class="state" style="font-size:20px">${S.jornada.estado}</div>
-      <button class="btn btn-s btn-lg" onclick="S.tab='jornada';render()">Abrir jornada</button>`
-     :`<div class="mut sm" style="margin-bottom:10px">Antes de sair, faça o checklist do veículo. Itens críticos com problema precisam de liberação do gestor.</div>
-      <button class="btn btn-p btn-lg" onclick="S.tab='checklist';render()">Iniciar jornada</button>`}</div></div></div>`;
+    <div class="pn"><div class="pn-b"><div class="mut sm">Gastos desta viagem</div><div class="state" style="font-size:22px">${brl(meusGastos().reduce((t,g)=>t+g.valor,0))}</div>
+      <div class="sm mut" style="margin-bottom:10px">${meusGastos().length} lançamento(s) · cada um com a foto do cupom fiscal</div>
+      <button class="btn btn-p btn-lg" onclick="lancaGasto()">${ic('plus')}Lançar gasto</button></div></div></div>`;
 }
-function mCheck(){
-  const total=D.checklist.reduce((s,x)=>s+x[1].length,0),feitos=Object.keys(S.chk).length;
-  return `<div class="row" style="margin-bottom:14px"><div><h2>Checklist de saída</h2><div class="mut">${eu().placa} · ${eu().veic} · ${feitos} de ${total} itens</div></div><span class="sp"></span>
-    <button class="btn btn-g btn-sm" onclick="tudoOk()">Preencher como conforme (protótipo)</button></div>
-   <div class="fld" style="max-width:280px"><label class="lb">Hodômetro na saída (km)</label><input class="inp" inputmode="numeric" placeholder="184.320" value="${esc(S.km)}" oninput="S.km=this.value"></div>
-   <div class="cols c2">${D.checklist.map(([g,itens,crit])=>`<div class="pn"><div class="pn-h"><h3>${g}</h3><span class="sp"></span>${crit?'<span class="sm mut">Crítico</span>':''}</div>
-    <div class="pn-b" style="padding-top:4px;padding-bottom:4px">${itens.map(it=>{const k=g+'|'+it,v=S.chk[k];
-      return `<div class="ck"><span class="nm">${it}</span><div class="segc">
-        <button class="${v=='ok'?'ok':''}" onclick="chk('${k}','ok')">Conforme</button>
-        <button class="${v=='pb'?'pb':''}" onclick="chk('${k}','pb')">Problema</button>
-        <button class="${v=='na'?'na':''}" onclick="chk('${k}','na')">N/A</button></div></div>
-        ${v=='pb'?`<div class="ckpb"><label class="btn btn-s">${ic('camera')}Fotografar o problema<input type="file" accept="image/*" capture="environment" hidden></label>
-         <textarea class="inp" rows="2" placeholder="Descreva o problema"></textarea></div>`:''}`}).join('')}</div></div>`).join('')}</div>
-   <div style="max-width:520px;margin-top:16px"><button class="btn btn-p btn-lg" onclick="fimCheck(${total})">Concluir checklist e iniciar jornada</button></div>`;
-}
-function chk(k,v){S.chk[k]=v;render()}
-function tudoOk(){D.checklist.forEach(([g,it])=>it.forEach(i=>S.chk[g+'|'+i]='ok'));render()}
-function fimCheck(total){
-  if(Object.keys(S.chk).length<total){aviso('Checklist incompleto','Responda todos os itens antes de iniciar a jornada.');return}
-  const crit=Object.entries(S.chk).filter(([k,v])=>v=='pb'&&D.checklist.find(c=>c[0]==k.split('|')[0])[2]).map(([k])=>k.replace('|',' · '));
-  S.jornada={estado:'Direção',log:[['Início da jornada',hora()]]};
-  if(crit.length){D.reprovados.unshift({placa:eu().placa,mot:eu().nome,item:crit.join(', '),hora:hora(),sit:'aguard'});S.jornada.estado='Aguardando liberação';
-    aviso('Veículo aguardando liberação',`Item crítico com problema: <b>${esc(crit.join(', '))}</b>. O gestor da filial foi notificado. Aguarde a liberação antes de sair.`)}
-  S.tab='jornada';render();
-}
-function mJornada(){
-  if(!S.jornada)return `<h2>Jornada</h2><p class="mut">Nenhuma jornada em andamento.</p><div style="max-width:420px"><button class="btn btn-p btn-lg" onclick="S.tab='checklist';render()">Iniciar jornada</button></div>`;
-  const est=['Direção','Pausa','Refeição','Espera'];
-  return `<h2 style="margin-bottom:14px">Jornada</h2><div class="cols c3">
-   <div class="pn"><div class="pn-b"><div class="mut sm">Situação atual</div><div class="state">${S.jornada.estado}</div>
-    <div class="row sm"><span class="mut">Direção contínua</span><span class="sp"></span><b>4h10 / 5h30</b></div><div class="meter"><span style="width:76%"></span></div>
-    <div class="row sm"><span class="mut">Jornada do dia</span><span class="sp"></span><b>5h20 / 8h00</b></div><div class="meter"><span style="width:66%;background:#64748B"></span></div>
-    <p class="sm mut" style="margin:10px 0 0">Referência: Lei 13.103/2015. Limites configurados pelo RH da APK.</p></div></div>
-   <div class="pn"><div class="pn-b"><div class="acts">${est.map(e=>`<button class="btn btn-s ${S.jornada.estado==e?'cur':''}" onclick="muda('${e}')">${e}</button>`).join('')}</div>
-    <button class="btn btn-d btn-lg" style="margin-top:10px" onclick="encerra()">Encerrar jornada</button></div></div>
-   <div class="pn"><div class="pn-h"><h3>Registros de hoje</h3></div><div class="pn-b" style="padding-top:4px;padding-bottom:4px">${S.jornada.log.map(l=>`<div class="log"><span>${l[0]}</span><span class="mut">${l[1]}</span></div>`).join('')}</div></div></div>`;
-}
-function muda(e){if(S.jornada.estado==e)return;S.jornada.estado=e;S.jornada.log.unshift([e,hora()]);render()}
-function encerra(){modal({titulo:'Encerrar jornada',corpo:`<div class="fld"><label class="lb">Hodômetro na chegada (km)</label><input id="mval" class="inp" inputmode="numeric" placeholder="184.512"></div><p class="sm mut" style="margin:0">Informe também, se houver, avarias novas no veículo ao gestor.</p>`,
-  botoes:[['Cancelar','btn-s',null],['Encerrar','btn-p',()=>{S.jornada=null;S.chk={};S.tab='hoje';render()}]]})}
 function mEntregas(){
   const minhas=D.entregas.filter(e=>e.mot==1),nCar=D.fotos.filter(f=>f.momento=='Carregamento'&&f.placa==eu().placa).length;
   return `<div class="row" style="margin-bottom:14px"><div><h2>Entregas</h2><div class="mut">${(n=>n==1?'1 pendente':n+' pendentes')(minhas.filter(e=>e.sit=='pend').length)} de ${minhas.length}</div></div><span class="sp"></span>
@@ -469,6 +424,47 @@ function ocorr(nf){
     <div class="fld"><label class="lb">Observação</label><textarea id="mval" class="inp" rows="2"></textarea></div><label class="btn btn-s">${ic('camera')}Anexar foto<input type="file" accept="image/*" capture="environment" hidden></label>`,
     botoes:[['Cancelar','btn-s',null],['Registrar','btn-p',(v,s)=>pegaGeo(g=>{const e=D.entregas.find(x=>x.nf==nf);e.sit='oc';e.oc=s;e.geoOc=g;render();aviso('Ocorrência registrada',`NF ${nf}: ${esc(s)}, com localização exata (± ${g.prec} m).`)})]]});
 }
+/* ================= gastos de viagem =================
+   O motorista escolhe a categoria, informa o valor e anexa a foto do cupom fiscal (obrigatória).
+   Salva com a localização exata, como o canhoto. A operação confere; o gestor aprova ou recusa. */
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const SITG={pend:['Aguardando aprovação','var(--st-env)'],ok:['Aprovado','var(--st-ok)'],rec:['Recusado','var(--st-oc)']};
+const stg=k=>`<span class="st" style="--c:${SITG[k][1]}"><i></i>${SITG[k][0]}</span>`;
+const meusGastos=()=>D.despesas.filter(g=>g.mot==1);
+const GAS={};
+const COMB=()=>D.catGasto.filter(c=>c[2]).map(c=>c[0]);
+function mGastos(){
+  const lst=meusGastos();
+  return `<div class="row" style="margin-bottom:14px"><div><h2>Gastos da viagem</h2><div class="mut">${lst.length} lançamento(s) · total ${brl(lst.reduce((t,g)=>t+g.valor,0))}</div></div><span class="sp"></span>
+    <button class="btn btn-p" onclick="lancaGasto()">${ic('plus')}Lançar gasto</button></div>
+   <div class="pn" style="margin-bottom:14px"><div class="pn-h"><h3>Toque na categoria</h3></div><div class="pn-b"><div class="cats">${D.catGasto.map(c=>`<button class="btn btn-s" onclick="lancaGasto('${c[0]}')">${c[0]}</button>`).join('')}</div></div></div>
+   ${lst.length?`<div class="dl">${lst.map(g=>`<div class="pn dlv"><div class="pn-b"><div class="hd"><div style="flex:1"><div class="nf">${g.cat}</div><div class="sm mut">${g.hora}${g.litros?` · ${String(g.litros).replace('.',',')} L`:''}</div></div><b>${brl(g.valor)}</b></div>
+     <div style="margin-top:8px">${stg(g.sit)}${g.motivo?`<div class="sm mut">${esc(g.motivo)}</div>`:''}</div>
+     <div class="note" style="margin-top:8px">${ic('pin')}Cupom anexado · ± ${g.geo.prec} m</div></div></div>`).join('')}</div>`
+   :'<p class="mut">Nenhum gasto lançado nesta viagem.</p>'}
+   <p class="note" style="margin-top:14px">${ic('camera')}Sem a foto do cupom fiscal o gasto não é enviado. Fotografe o cupom inteiro, com CNPJ, data e valor legíveis.</p>`;
+}
+function lancaGasto(cat){
+  Object.keys(GAS).forEach(k=>delete GAS[k]);GAS.cat=cat||D.catGasto[0][0];
+  modal({titulo:'Lançar gasto',corpo:`<div class="fld"><label class="lb">Categoria</label><select id="msel" class="inp" onchange="GAS.cat=this.value;$('gComb').hidden=!COMB().includes(this.value)">
+      ${D.catGasto.map(c=>`<option ${c[0]==GAS.cat?'selected':''}>${c[0]}</option>`).join('')}</select></div>
+    <div class="fld"><label class="lb">Valor (R$)</label><input id="mval" class="inp" inputmode="decimal" placeholder="0,00" oninput="GAS.valor=this.value"></div>
+    <div id="gComb" ${COMB().includes(GAS.cat)?'':'hidden'}><div class="grid g2" style="gap:10px"><div class="fld"><label class="lb">Litros</label><input class="inp" inputmode="decimal" placeholder="0,0" oninput="GAS.litros=this.value"></div>
+      <div class="fld"><label class="lb">Hodômetro (km)</label><input class="inp" inputmode="numeric" placeholder="184.512" oninput="GAS.km=this.value"></div></div></div>
+    <div class="fld"><label class="lb">Observação (opcional)</label><input class="inp" placeholder="Ex.: conserto do pneu do 2º eixo" oninput="GAS.obs=this.value"></div>
+    <label class="btn btn-s btn-lg" id="gFoto">${ic('camera')}Foto do cupom fiscal (obrigatória)<input type="file" accept="image/*" capture="environment" hidden onchange="fotoCupom(this)"></label>`,
+   botoes:[['Cancelar','btn-s',null],['Enviar gasto','btn-p',()=>enviaGasto()]]});
+}
+function fotoCupom(inp){if(!inp.files.length)return;GAS.foto=1;const l=$('gFoto');l.classList.add('ok');l.firstChild.replaceWith(document.createRange().createContextualFragment(ic('check')));l.childNodes[1].textContent='Cupom anexado'}
+function enviaGasto(){
+  const v=parseFloat(String(GAS.valor||'').replace(/\./g,'').replace(',','.'));
+  if(!(v>0)){aviso('Valor obrigatório','Informe o valor do cupom fiscal.');return}
+  if(!GAS.foto){aviso('Falta a foto do cupom','O gasto só é enviado com a foto do cupom fiscal.');return}
+  const c=D.catGasto.find(x=>x[0]==GAS.cat),dados={...GAS};
+  pegaGeo(g=>{D.despesas.unshift({id:Date.now(),mot:1,cat:dados.cat,valor:v,litros:dados.litros?parseFloat(dados.litros.replace(',','.')):0,km:dados.km||'',hora:new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+hora(),local:'Local do lançamento',geo:g,sit:'pend',obs:dados.obs||''});
+    S.tab='gastos';render();
+    aviso('Gasto enviado',`${dados.cat}: ${brl(v)}, com foto do cupom e localização exata (± ${g.prec} m).`+(c[1]&&v>c[1]?` Valor acima do limite de ${brl(c[1])}: vai para análise do gestor.`:''))});
+}
 function mAvisos(){
   return `<h2 style="margin-bottom:14px">Avisos</h2><div class="cols c2">${D.avisos.map(a=>`<div class="pn"><div class="pn-b">
     <div class="row" style="gap:8px">${a.imp?`<span class="flag">${ic('alert')}Importante</span>`:''}<span class="sm mut">${a.data}</span></div>
@@ -479,16 +475,15 @@ function lerAviso(t){D.avisos.find(a=>a.t==t).lidos.push(1);render()}
 
 /* ================= escritório ================= */
 const NAV=[
-  ['Operação',[['painel','Painel','painel'],['entregas','Entregas e canhotos','doc'],['fotos','Fotos da carga','camera'],['rastreio','Rastreio (Raster)','route'],['escala','Escala','cal'],['mural','Mural de avisos','mega']]],
-  ['Gestão',[['jornada','Jornada','clock'],['frota','Checklist e frota','truck']],'gestor'],
+  ['Operação',[['painel','Painel','painel'],['entregas','Entregas e canhotos','doc'],['fotos','Fotos da carga','camera'],['rastreio','Rastreio (Raster)','route'],['gastos','Gastos de viagem','cash'],['escala','Escala','cal'],['mural','Mural de avisos','mega']]],
   ['Administração',[['cadastros','Cadastros','users'],['parametros','Parâmetros','sliders']],'admin']];
 const PODE={operacao:0,gestor:1,admin:2},NIVEL={undefined:0,gestor:1,admin:2};
-const TIT={painel:'Painel',entregas:'Entregas e canhotos',fotos:'Fotos da carga',rastreio:'Rastreio (Raster)',escala:'Escala',mural:'Mural de avisos',jornada:'Jornada dos motoristas',frota:'Checklist e frota',cadastros:'Cadastros',parametros:'Parâmetros'};
+const TIT={painel:'Painel',entregas:'Entregas e canhotos',fotos:'Fotos da carga',rastreio:'Rastreio (Raster)',escala:'Escala',mural:'Mural de avisos',gastos:'Gastos de viagem',cadastros:'Cadastros',parametros:'Parâmetros'};
 const USR={operacao:['Ana Operação','Operação · Barueri'],gestor:['Rui Gestor','Gestor · Barueri'],admin:['Administrador','Todas as filiais']};
 function escritorio(){
   const p=S.perfil,niv=PODE[p];
-  const cnt={entregas:D.entregas.filter(e=>e.sit=='env').length,frota:D.reprovados.filter(r=>r.sit=='aguard').length};
-  const pg={painel:oPainel,entregas:oEntregas,fotos:oFotos,rastreio:oRastreio,escala:oEscala,mural:oMural,jornada:gJornada,frota:gFrota,cadastros:aCad,parametros:aParam}[S.page];
+  const cnt={entregas:D.entregas.filter(e=>e.sit=='env').length,gastos:D.despesas.filter(g=>g.sit=='pend').length};
+  const pg={painel:oPainel,entregas:oEntregas,fotos:oFotos,rastreio:oRastreio,escala:oEscala,mural:oMural,gastos:oGastos,cadastros:aCad,parametros:aParam}[S.page]||oPainel;
   const u=USR[p];
   return `<div class="shell"><aside class="side ${S.side?'open':''}">
    <div class="brand"><img src="logo-apk.png" alt="APK"><div><b>APK Track</b><small>Transporte e Logística</small></div></div>
@@ -509,11 +504,10 @@ function kpis(){
 }
 function alertas(){
   const a=[];
-  D.reprovados.filter(r=>r.sit=='aguard').forEach(r=>a.push(['bad','Veículo aguardando liberação',`${r.placa} · ${r.mot} · ${r.item}`,'frota']));
   D.entregas.filter(e=>e.geo&&e.geo.ok&&e.geo.dist>LIMITE).forEach(e=>a.push(['bad','Canhoto fora do local de entrega',`NF ${e.nf} · ${e.dest} · ${e.geo.dist} m do destino`,'entregas']));
   D.entregas.filter(e=>e.geo&&!e.geo.ok).forEach(e=>a.push(['','Canhoto sem localização',`NF ${e.nf} · ${e.dest}`,'entregas']));
   D.fotos.filter(f=>f.avaria&&f.momento=='Carregamento').forEach(f=>a.push(['','Avaria registrada no carregamento',`${f.placa} · ${f.mot} · ${esc(f.obs)}`,'fotos']));
-  D.jornada.filter(j=>j.alerta&&!j.alerta.startsWith('Veículo')).forEach(j=>a.push(['','Jornada',`${j.mot} · ${j.alerta}`,'jornada']));
+  D.despesas.filter(g=>g.sit=='pend'&&acimaLimite(g)).forEach(g=>a.push(['','Gasto acima do limite',`${mot(g.mot).nome} · ${g.cat} · ${brl(g.valor)} (limite ${brl(limite(g.cat))})`,'gastos']));
   return a;
 }
 function oPainel(){
@@ -575,11 +569,40 @@ function oRastreio(){
    ${D.motoristas.map(m=>{const r=pos[m.id];return `<tr><td class="num" style="white-space:nowrap">${m.placa}</td><td>${m.nome}<div class="sm mut">${m.veic}</div></td><td class="num">${r[4]}</td><td>${r[0]}</td><td class="num">${r[1]}</td><td><span class="st" style="--c:var(--st-${r[3]})"><i></i>${r[2]}</span></td><td class="num">${r[5]}</td><td>${r[6]}</td></tr>`}).join('')}</tbody></table></div>
    <div class="alrt">${ic('alert')}<div class="sm"><b>Alerta da Raster:</b> TST-3C33 com parada não prevista há 25 min em Pirassununga/SP. A central da Raster já foi acionada; a operação vê o alerta aqui sem abrir outro sistema.</div></div></div>`;
 }
+const limite=c=>(D.catGasto.find(x=>x[0]==c)||[0,0])[1];
+const acimaLimite=g=>limite(g.cat)&&g.valor>limite(g.cat);
+function oGastos(){
+  const lst=D.despesas.filter(g=>!S.fmot||g.mot==S.fmot),pode=PODE[S.perfil]>=1;
+  const tot={};lst.forEach(g=>tot[g.cat]=(tot[g.cat]||0)+g.valor);
+  const soma=k=>lst.filter(g=>g.sit==k).reduce((t,g)=>t+g.valor,0);
+  return `<div class="kpis">${[['Total no período',lst.reduce((t,g)=>t+g.valor,0),'#0F172A'],['Aguardando aprovação',soma('pend'),'var(--st-env)'],['Aprovado',soma('ok'),'var(--st-ok)'],['Recusado',soma('rec'),'var(--st-oc)']]
+    .map(([l,v,c])=>`<div class="kpi"><div class="v" style="font-size:20px">${brl(v)}</div><div class="l" style="--c:${c}"><i></i>${l}</div></div>`).join('')}</div>
+   <div class="pn" style="margin-bottom:16px"><div class="pn-h"><h3>Por categoria</h3></div><div class="pn-b"><div class="cats">${Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<span class="chip"><b>${c}</b> ${brl(v)}</span>`).join('')}</div></div></div>
+   <div class="pn"><div class="toolbar"><select class="inp" onchange="S.fmot=this.value;render()"><option value="">Todos os motoristas</option>${D.motoristas.map(m=>`<option value="${m.id}" ${S.fmot==m.id?'selected':''}>${m.nome}</option>`).join('')}</select>
+    <span class="sp"></span><button class="btn btn-s" onclick="aviso('Exportar','Gera planilha (CSV) por motorista, viagem e categoria, e um ZIP com as fotos dos cupons, para o acerto de viagem.')">${ic('down')}Exportar</button></div>
+   <div class="tw"><table><thead><tr><th>Data</th><th>Motorista</th><th>Veículo</th><th>Categoria</th><th>Valor</th><th>Cupom</th><th>Local</th><th>Situação</th><th></th></tr></thead><tbody>
+   ${lst.map(g=>{const m=mot(g.mot);return `<tr><td class="num">${g.hora}</td><td>${m.nome}</td><td class="num" style="white-space:nowrap">${m.placa}</td>
+    <td>${g.cat}${g.litros?`<div class="sm mut">${String(g.litros).replace('.',',')} L · km ${g.km}</div>`:''}${g.obs?`<div class="sm mut">${esc(g.obs)}</div>`:''}</td>
+    <td class="num" style="white-space:nowrap"><b style="font-weight:600">${brl(g.valor)}</b>${acimaLimite(g)?`<div><span class="flag">${ic('alert')}Acima de ${brl(limite(g.cat))}</span></div>`:''}</td>
+    <td><span class="thumb" onclick="verCupom(${g.id})" title="Ver cupom">${ic('camera')}</span></td>
+    <td><a href="${osm(g.geo)}" target="_blank" rel="noopener">${esc(g.local)}</a><div class="sm mut">± ${g.geo.prec} m</div></td>
+    <td>${stg(g.sit)}${g.motivo?`<div class="sm mut">${esc(g.motivo)}</div>`:''}</td>
+    <td>${g.sit=='pend'?(pode?`<div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn btn-s btn-sm" onclick="recusaGasto(${g.id})">Recusar</button><button class="btn btn-p btn-sm" onclick="aprovaGasto(${g.id})">Aprovar</button></div>`:'<span class="sm mut">Gestor aprova</span>'):''}</td></tr>`}).join('')||'<tr><td colspan="9" class="mut">Nenhum gasto.</td></tr>'}
+   </tbody></table></div></div>${pode?'':'<p class="sm mut" style="margin-top:10px">A operação confere os cupons; a aprovação é do gestor da filial.</p>'}`;
+}
+function verCupom(id){const g=D.despesas.find(x=>x.id==id),m=mot(g.mot);
+  modal({wide:1,titulo:`Cupom · ${g.cat}`,corpo:`<div class="grid g2" style="gap:16px;grid-template-columns:1.2fr 1fr"><div class="photo">${ic('camera')}<span class="sm">Foto do cupom fiscal (exemplo)</span></div>
+    <dl class="kv" style="align-content:start"><dt>Motorista</dt><dd>${m.nome}</dd><dt>Veículo</dt><dd>${m.placa}</dd><dt>Valor</dt><dd>${brl(g.valor)}</dd><dt>Data</dt><dd>${g.hora}</dd>
+    <dt>Local</dt><dd><a href="${osm(g.geo)}" target="_blank" rel="noopener">${g.geo.lat}, ${g.geo.lon}</a><div class="sm mut" style="font-weight:400">precisão ±${g.geo.prec} m</div></dd></dl></div>`,
+   botoes:g.sit=='pend'&&PODE[S.perfil]>=1?[['Recusar','btn-d',()=>recusaGasto(id)],['Aprovar','btn-p',()=>aprovaGasto(id)]]:[['Fechar','btn-s',null]]})}
+function aprovaGasto(id){D.despesas.find(x=>x.id==id).sit='ok';render()}
+function recusaGasto(id){modal({titulo:'Recusar gasto',corpo:`<label class="lb">Motivo (o motorista é avisado)</label><select id="msel" class="inp"><option>Cupom ilegível</option><option>Cupom sem CNPJ ou data</option><option>Gasto não autorizado</option><option>Valor acima do limite</option><option>Cupom em duplicidade</option></select>`,
+  botoes:[['Cancelar','btn-s',null],['Recusar','btn-d',(v,sel)=>{const g=D.despesas.find(x=>x.id==id);g.sit='rec';g.motivo=sel;render()}]]})}
 function oEscala(){
   const dias=['Seg 08','Ter 09','Qua 10','Qui 11','Sex 12','Sáb 13'];
   return `<div class="pn"><div class="pn-h"><h3>Semana de 08/12 a 13/12</h3><span class="sp"></span><button class="btn btn-s btn-sm">${ic('plus')}Atribuir</button></div><div class="tw"><table><thead><tr><th>Motorista</th>${dias.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>
    ${D.motoristas.map(m=>`<tr><td><b style="font-weight:600">${m.nome}</b><div class="sm mut">${m.filial}</div></td>${dias.map((d,i)=>`<td>${(i==2&&m.id==2)?'<span class="mut">Folga</span>':i==5&&m.id!=1?'<span class="mut">—</span>':`<div class="num">${m.placa}</div><div class="sm mut">${m.rota.split('→')[1].trim()}</div>`}</td>`).join('')}</tr>`).join('')}
-   </tbody></table></div><div class="alrt">${ic('alert')}<div class="sm"><b>Verificação de descanso:</b> Carlos Teste encerra sexta às 19h e está escalado sábado às 05h, com 10 h de intervalo (mínimo 11 h).</div></div></div>`;
+   </tbody></table></div><div class="alrt">${ic('clock')}<div class="sm">Jornada e descanso dos motoristas ficam no <b>E.ponto da Raster</b>. A escala aqui só distribui motorista, veículo e rota.</div></div></div>`;
 }
 function oMural(){
   return `<div class="grid" style="grid-template-columns:minmax(280px,380px) 1fr;align-items:start" id="mur">
@@ -595,23 +618,8 @@ function oMural(){
    <style>@media(max-width:820px){#mur{grid-template-columns:1fr!important}}</style>`;
 }
 function novoAviso(){const t=$('avt').value.trim();if(!t){aviso('Título obrigatório','Informe o título do aviso.');return}D.avisos.unshift({t,txt:$('avx').value,imp:$('avi').checked,data:new Date().toLocaleDateString('pt-BR').slice(0,5),lidos:[]});render()}
-function gJornada(){
-  return `<div class="pn"><div class="tw"><table><thead><tr><th>Motorista</th><th>Início</th><th>Direção</th><th>Pausas</th><th>Espera</th><th>Jornada</th><th>Alerta</th></tr></thead><tbody>
-   ${D.jornada.map(j=>`<tr><td>${j.mot}</td><td class="num">${j.ini}</td><td class="num">${j.dir}</td><td class="num">${j.pausa}</td><td class="num">${j.esp}</td><td class="num"><b style="font-weight:600">${j.total}</b></td>
-    <td>${j.alerta?`<span class="flag">${ic('alert')}${j.alerta}</span>`:'<span class="st" style="--c:var(--st-ok)"><i></i>Dentro dos limites</span>'}</td></tr>`).join('')}
-   </tbody></table></div></div><p class="sm mut">Controle auxiliar de jornada (diário de bordo). Não substitui o ponto eletrônico oficial. Limites definidos pelo RH/jurídico da APK.</p>`;
-}
-function gFrota(){
-  return `<div class="grid g2"><div class="pn"><div class="pn-h"><h3>Aguardando liberação</h3></div><div class="tw"><table><thead><tr><th>Veículo</th><th>Motorista</th><th>Item crítico</th><th>Hora</th><th></th></tr></thead><tbody>
-   ${D.reprovados.map((r,i)=>`<tr><td class="num">${r.placa}</td><td>${r.mot}</td><td>${esc(r.item)}</td><td class="num">${r.hora}</td>
-    <td>${r.sit=='aguard'?`<div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn btn-s btn-sm" onclick="libera(${i})">Liberar</button><button class="btn btn-d btn-sm" onclick="D.reprovados[${i}].sit='bloq';render()">Bloquear</button></div>`:r.sit=='lib'?'<span class="st" style="--c:var(--st-ok)"><i></i>Liberado</span>':'<span class="st" style="--c:var(--st-oc)"><i></i>Bloqueado</span>'}</td></tr>`).join('')||'<tr><td colspan="5" class="mut">Nenhum veículo pendente.</td></tr>'}
-   </tbody></table></div></div>
-   <div class="pn"><div class="pn-h"><h3>Itens com mais não conformidades · 30 dias</h3></div><div class="tw"><table><thead><tr><th>Item</th><th>Ocorrências</th><th>Veículos</th></tr></thead><tbody>
-    <tr><td>Iluminação · Luz de freio</td><td class="num">7</td><td class="num">3</td></tr><tr><td>Pneus · Sulco e desgaste</td><td class="num">5</td><td class="num">2</td></tr><tr><td>Equipamentos · Extintor (validade)</td><td class="num">2</td><td class="num">2</td></tr></tbody></table></div></div></div>`;
-}
-function libera(i){modal({titulo:'Liberar veículo',corpo:`<label class="lb">Justificativa (fica registrada no histórico do veículo)</label><textarea id="mval" class="inp" rows="3"></textarea>`,botoes:[['Cancelar','btn-s',null],['Liberar','btn-p',v=>{if(!v||!v.trim()){aviso('Justificativa obrigatória','Informe o motivo da liberação.');return}D.reprovados[i].sit='lib';render()}]]})}
 function aCad(){
-  const t=[['usuarios','Usuários'],['motoristas','Motoristas'],['veiculos','Veículos'],['checklist','Itens do checklist'],['filiais','Filiais']];
+  const t=[['usuarios','Usuários'],['motoristas','Motoristas'],['veiculos','Veículos'],['categorias','Categorias de gasto'],['filiais','Filiais']];
   let b='';
   if(S.sub=='usuarios')b=`<table><thead><tr><th>Nome</th><th>Perfil</th><th>Login</th><th>Filial</th><th>Acesso</th></tr></thead><tbody>
     <tr><td>Administrador</td><td>Administrador</td><td>admin@apk.exemplo</td><td>Todas</td><td><span class="st" style="--c:var(--st-ok)"><i></i>Ativo · verificação em 2 etapas</span></td></tr>
@@ -620,17 +628,17 @@ function aCad(){
   if(S.sub=='motoristas')b=`<table><thead><tr><th>Nome</th><th>Login (CPF)</th><th>CNH</th><th>Filial</th><th>Acesso</th><th></th></tr></thead><tbody>
     ${D.motoristas.map(m=>`<tr><td>${m.nome}</td><td class="num">${m.login}</td><td>E · val. 03/2029</td><td>${m.filial}</td><td><span class="st" style="--c:var(--st-ok)"><i></i>Ativo</span></td>
     <td><div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn btn-s btn-sm" onclick="aviso('Redefinir senha','Gera uma senha provisória. O motorista cria a senha definitiva no próximo acesso.')">Redefinir senha</button><button class="btn btn-g btn-sm" onclick="aviso('Bloquear acesso','O acesso é bloqueado e o histórico de jornada é mantido.')">Bloquear</button></div></td></tr>`).join('')}</tbody></table>`;
-  if(S.sub=='veiculos')b=`<table><thead><tr><th>Placa</th><th>Tipo</th><th>Filial</th><th>Situação</th></tr></thead><tbody>${D.motoristas.map(m=>`<tr><td class="num">${m.placa}</td><td>${m.veic}</td><td>${m.filial}</td><td>${D.reprovados.some(r=>r.placa==m.placa&&r.sit=='aguard')?'<span class="st" style="--c:var(--st-sem)"><i></i>Aguardando liberação</span>':'<span class="st" style="--c:var(--st-ok)"><i></i>Liberado</span>'}</td></tr>`).join('')}</tbody></table>`;
-  if(S.sub=='checklist')b=`<table><thead><tr><th>Grupo</th><th>Itens</th><th>Problema neste grupo</th></tr></thead><tbody>${D.checklist.map(([g,it,c])=>`<tr><td>${g}</td><td class="sm">${it.join(' · ')}</td><td>${c?'Bloqueia a saída até liberação':'Notifica a manutenção'}</td></tr>`).join('')}</tbody></table>`;
+  if(S.sub=='veiculos')b=`<table><thead><tr><th>Placa</th><th>Tipo</th><th>Filial</th></tr></thead><tbody>${D.motoristas.map(m=>`<tr><td class="num">${m.placa}</td><td>${m.veic}</td><td>${m.filial}</td></tr>`).join('')}</tbody></table>`;
+  if(S.sub=='categorias')b=`<table><thead><tr><th>Categoria</th><th>Limite por lançamento</th><th>Campos extras</th></tr></thead><tbody>${D.catGasto.map(([c,l,x])=>`<tr><td>${c}</td><td>${l?brl(l):'<span class="mut">Sem limite</span>'}</td><td>${x?'Litros e hodômetro':'<span class="mut">—</span>'}</td></tr>`).join('')}</tbody></table>`;
   if(S.sub=='filiais')b=`<table><thead><tr><th>Unidade</th><th>CNPJ</th><th>Tipo</th></tr></thead><tbody>${D.filiais.map(f=>`<tr><td>${f[0]}</td><td class="num">${f[1]}</td><td>${f[2]}</td></tr>`).join('')}</tbody></table>`;
   return `<div class="subtabs">${t.map(([k,n])=>`<button class="${S.sub==k?'on':''}" onclick="S.sub='${k}';render()">${n}</button>`).join('')}<span class="sp"></span>
    <button class="btn btn-p btn-sm" style="align-self:center" onclick="aviso('Novo cadastro','Formulário de cadastro (protótipo).')">${ic('plus')}Novo</button></div><div class="pn"><div class="tw">${b}</div></div>`;
 }
 function aParam(){
-  const p=[['Jornada diária','8 h'],['Horas extras (máximo)','2 h · até 4 h por convenção coletiva'],['Direção contínua','5h30, seguida de 30 min de descanso'],['Intervalo para refeição','1 h'],['Descanso entre jornadas','11 h'],['Descanso semanal','35 h'],['Distância máxima do canhoto ao destino','500 m'],['Prazo para envio do canhoto','2 dias']];
-  return `<div class="pn"><div class="pn-h"><h3>Regras de jornada e entrega</h3><span class="sp"></span><button class="btn btn-s btn-sm" onclick="aviso('Editar parâmetros','Alterações ficam registradas na auditoria.')">Editar</button></div><div class="tw"><table><tbody>
+  const p=[['Distância máxima do canhoto ao destino','500 m'],['Prazo para envio do canhoto','2 dias'],['Precisão exigida do GPS','até 30 m'],['Foto do cupom fiscal no gasto','Obrigatória'],['Aprovação de gastos','Gestor da filial'],['Limite de refeição','R$ 45,00 por lançamento'],['Limite de hospedagem','R$ 150,00 por noite']];
+  return `<div class="pn"><div class="pn-h"><h3>Regras de entrega e gastos</h3><span class="sp"></span><button class="btn btn-s btn-sm" onclick="aviso('Editar parâmetros','Alterações ficam registradas na auditoria.')">Editar</button></div><div class="tw"><table><tbody>
    ${p.map(x=>`<tr><td style="width:45%">${x[0]}</td><td><b style="font-weight:600">${x[1]}</b></td></tr>`).join('')}</tbody></table></div>
-   <div class="alrt">${ic('shield')}<div class="sm">Valores de referência da Lei 13.103/2015, sujeitos à validação do RH/jurídico da APK (STF, ADI 5322).</div></div></div>`;
+   <div class="alrt">${ic('shield')}<div class="sm">Checklist do veículo e jornada do motorista ficam nos sistemas da Raster (List e E.ponto) e não são duplicados aqui.</div></div></div>`;
 }
 
 /* ================= leitor de código de barras =================
