@@ -19,17 +19,8 @@
 <main>
   <h1>🐴 Horse Empire</h1>
   <p>Haras Mangalarga: cruze, treine a marcha e leve seus cavalos à Nacional.</p>
-  <a class="btn" id="abrir" href="https://play.google.com/store/apps/details?id=com.horseempire.stablemanager">Baixar na Google Play</a>
-  <a class="alt" href="https://play.google.com/store/apps/details?id=com.horseempire.stablemanager" target="_blank" rel="noopener">Se não abrir, toque aqui</a>
-  <small>Se continuar sem abrir, toque nos 3 pontinhos ⋮ e escolha "Abrir no navegador".</small>
+  <a class="btn" id="abrir" href="https://play.google.com/store/apps/details?id=com.horseempire.stablemanager" target="_blank" rel="noopener">Baixar na Google Play</a>
+    <small>Se continuar sem abrir, toque nos 3 pontinhos ⋮ e escolha "Abrir no navegador".</small>
 </main>
-<script>
-  // No Android, o link "intent" abre o app da Play Store direto (inclusive dentro do Instagram).
-  if (/Android/i.test(navigator.userAgent)) {
-    document.getElementById('abrir').href =
-      'intent://details?id=com.horseempire.stablemanager#Intent;scheme=market;package=com.android.vending;' +
-      'S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.horseempire.stablemanager;end';
-  }
-</script>
 </body>
 </html>
